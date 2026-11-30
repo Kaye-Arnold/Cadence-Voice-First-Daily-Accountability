@@ -1,18 +1,153 @@
-import { Download, Loop } from '../components/Experience';
+import { CoreLoop } from '@/components/CoreLoop';
+import { ReleaseDownload } from '@/components/ReleaseDownload';
 
-const repo = 'https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability';
-export default function Home() {
-  return <>
-    <header className="nav"><a href="#top" className="brand" aria-label="Cadence home"><span className="brand-mark">✳</span> CADENCE<span className="brand-period">.</span></a><nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#setup">Device setup</a><a href={repo}>GitHub ↗</a></nav><a href="#download" className="nav-cta">Get the app <span>↗</span></a></header>
-    <main id="top">
-      <section className="hero" id="download"><div className="hero-inner"><div className="hero-copy"><div className="eyebrow"><span className="tiny-dot"/> YOUR DAY, ON YOUR TERMS</div><h1>MAKE A LITTLE<br/><em>MOMENTUM.</em></h1><p className="hero-description">A quieter way to get things done. Plan one thing, hear a nudge, and build a rhythm that feels like yours.</p><Download/><div className="hero-footnote"><span>✳</span> MADE FOR REAL LIFE, NOT PERFECT DAYS.</div></div>
-      <div className="hero-visual" aria-label="Illustration of the Cadence daily task experience"><div className="visual-label">A LITTLE MORE INTENTION <span>↗</span></div><div className="orb orb-one"/><div className="orb orb-two"/><div className="phone"><div className="phone-notch"/><div className="phone-content"><div className="phone-top"><span>✳ CADENCE</span><span>☀</span></div><p className="phone-date">A LITTLE SPACE FOR YOU</p><h2>One thing<br/>at a time<span>.</span></h2><div className="phone-card"><small>YOUR NEXT STEP</small><strong>Take a moment<br/>to focus.</strong><div className="phone-card-bottom"><span>◷ &nbsp; 9:00 AM</span><span className="play">↗</span></div></div><div className="phone-progress"><span>TODAY’S RHYTHM</span><span>01 / 05</span></div><div className="progress-line"><i/></div><p className="phone-note">A little progress is still progress.</p></div></div><div className="float-note"><span>✦</span><div><small>JUST A REMINDER</small><strong>You’ve got this.</strong></div></div><div className="visual-bottom">OFFLINE BY DESIGN <span>01 — 05</span></div></div></div><div className="hero-index"><span>01 / A DIFFERENT KIND OF PRODUCTIVITY</span><span>SCROLL TO EXPLORE ↓</span></div></section>
-      <div className="ticker" aria-hidden="true"><span>PLAN <i>✳</i> PROMPT <i>✳</i> ACT <i>✳</i> REPORT <i>✳</i> REFLECT <i>✳</i> PLAN <i>✳</i> PROMPT <i>✳</i> ACT <i>✳</i> REPORT <i>✳</i> REFLECT <i>✳</i></span></div>
-      <section className="intro section"><div className="section-kicker"><span>01 / THE IDEA</span><span>LESS NOISE. MORE YOU.</span></div><div className="intro-grid"><h2>IT DOESN’T HAVE TO BE <em>ALL OR NOTHING.</em></h2><div className="intro-copy"><span className="asterisk">✳</span><p>Big plans are nice. A little follow-through is even better.</p><p>Cadence is a simple, voice-first companion for the moments between intention and action. No feeds, no cloud, no pressure to be perfect.</p><a className="text-link" href="#how">Meet your new rhythm <span>↗</span></a></div></div></section>
-      <section className="how section" id="how"><div className="section-kicker"><span>02 / HOW IT WORKS</span><span>FIVE STEPS, ONE GOOD RHYTHM</span></div><div className="section-heading"><div><div className="pill">THE CORE LOOP</div><h2>FIND YOUR<br/><em>FLOW.</em></h2></div><p>From a small intention to a moment of reflection. Tap through to see how it works.</p></div><Loop/></section>
-      <section className="benefits section"><div className="section-kicker"><span>03 / MADE WITH INTENTION</span><span>GOOD TECHNOLOGY GETS OUT OF THE WAY</span></div><div className="benefits-heading"><h2>MORE HUMAN.<br/><em>LESS HUSTLE.</em></h2><p>Just enough support to help you show up for yourself.</p></div><div className="benefit-grid"><article><div className="benefit-icon">✳</div><span>01 / PRIVATE</span><h3>Your life stays yours.</h3><p>Tasks, reports and reflections live on your device. No account and no cloud database.</p></article><article><div className="benefit-icon">◌</div><span>02 / OFFLINE</span><h3>Here, even offline.</h3><p>The core app works without mobile data. Because good intentions don’t need a connection.</p></article><article><div className="benefit-icon">↗</div><span>03 / LIGHTWEIGHT</span><h3>Made to meet you.</h3><p>Built for Android, with the TECNO POP 7 in mind. A simple companion for everyday devices.</p></article></div></section>
-      <section className="setup section" id="setup"><div className="section-kicker"><span>04 / GET STARTED</span><span>TECNO POP 7 · ANDROID 12 / HiOS</span></div><div className="setup-grid"><div><div className="pill">A QUICK SETUP</div><h2>READY WHEN<br/><em>YOU ARE.</em></h2><p className="setup-lead">A few settings help Cadence show up when you need it. Names may vary with your version of HiOS.</p><a className="button button-dark" href="#download">Get Cadence <span>↗</span></a></div><div className="setup-list"><article><span>01</span><div><h3>Download & install</h3><p>Download the APK above. Open it and, if asked, allow your browser or file manager to install unknown apps. Return to the APK and install.</p></div></article><article><span>02</span><div><h3>Let notifications through</h3><p>Open Cadence and allow notifications. On Android 12, check Settings → Apps → Cadence → Notifications and enable prompts.</p></div></article><article><span>03</span><div><h3>Make time for reminders</h3><p>In Cadence, tap “Allow exact alarms” and enable Alarms & reminders. Without it, Android can deliver prompts late.</p></div></article><article><span>04</span><div><h3>Give Cadence room to run</h3><p>Open battery settings from the app and set Cadence to unrestricted / not optimized. In HiOS Phone Master, allow auto-start and exclude Cadence from battery cleanup or DuraSpeed restrictions if available.</p></div></article><article><span>05</span><div><h3>Try your first prompt</h3><p>Schedule a task a few minutes ahead, lock your screen, and check that the notification arrives. Offline speech availability depends on installed device services.</p></div></article></div></div></section>
-      <section className="closing section"><div className="closing-mark">✳</div><div className="eyebrow">A LITTLE PROGRESS, EVERY DAY</div><h2>LET’S GET<br/><em>GOING.</em></h2><p>One small step is a pretty good place to start.</p><a href="#download" className="button button-primary">Get Cadence <span>↗</span></a></section>
-    </main><footer><a href="#top" className="brand"><span className="brand-mark">✳</span> CADENCE<span className="brand-period">.</span></a><p>MADE FOR YOUR MOMENTUM.</p><div><a href={repo}>GITHUB ↗</a><a href="#setup">SETUP GUIDE ↗</a></div><small>© {new Date().getFullYear()} CADENCE · YOUR DAY, YOUR WAY.</small></footer>
-  </>;
+const setupSteps = [
+  {
+    number: '01',
+    title: 'Install the APK',
+    copy: 'Download the APK from the latest GitHub Release. Open it on your TECNO POP 7 and allow your browser or file manager to install unknown apps when Android asks.',
+  },
+  {
+    number: '02',
+    title: 'Allow notifications',
+    copy: 'Open Settings → Apps → Cadence → Notifications and allow notifications. Android 13 and newer also show a runtime permission prompt inside the app.',
+  },
+  {
+    number: '03',
+    title: 'Allow alarms & reminders',
+    copy: 'In Cadence, open Reminder & device setup → Open alarm access. Enable “Allow setting alarms and reminders” when the system offers it. Without this access, Cadence schedules an inexact fallback; delivery can be delayed.',
+  },
+  {
+    number: '04',
+    title: 'Review HiOS background limits',
+    copy: 'Open Battery settings from Cadence setup. On HiOS, inspect battery optimization, Auto-start / App launch, and DuraSpeed background controls. Allow Cadence to run in the background where those controls exist. HiOS labels and paths can differ by software build.',
+  },
+  {
+    number: '05',
+    title: 'Review Do Not Disturb',
+    copy: 'Optional: grant Notification Policy Access from Cadence setup so the app can detect DND and suppress speech. Cadence never changes your DND policy. Without this access, speech stays off; the app still attempts a silent notification.',
+  },
+  {
+    number: '06',
+    title: 'Choose your voice mode',
+    copy: 'Tap Speak and grant microphone permission only when requested. Cadence uses Android’s on-device speech recognizer only when the device reports it is available. Missing offline speech models or a recognition error returns control to the text field.',
+  },
+];
+
+export default function HomePage() {
+  return (
+    <main>
+      <nav className="site-nav shell" aria-label="Main navigation">
+        <a className="wordmark" href="#top" aria-label="Cadence home">CADENCE<span>•</span></a>
+        <div className="site-nav__links">
+          <a href="#loop">The loop</a>
+          <a href="#device-setup">Device setup</a>
+          <a href="#download">Download</a>
+        </div>
+        <a className="nav-cta" href="#download">Get the APK <span aria-hidden="true">↓</span></a>
+      </nav>
+
+      <section className="hero shell" id="top">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-line" /> DAILY ACCOUNTABILITY, WITHOUT THE NOISE</div>
+          <h1>MAKE<br /><span>TODAY</span><br />COUNT.</h1>
+          <p className="hero-lede">A voice-first daily companion that keeps your plan, prompts, and progress on your phone. No account. No hosted database. No shame-based streaks.</p>
+          <div className="hero-actions">
+            <a className="button button--primary" href="#download">Get Cadence <span aria-hidden="true">↓</span></a>
+            <a className="button button--text" href="#loop">Explore the loop <span aria-hidden="true">↘</span></a>
+          </div>
+          <ReleaseDownload />
+          <div className="hero-specs">
+            <span><b>01</b> OFFLINE-FIRST</span>
+            <span><b>02</b> YOUR DEVICE, YOUR DATA</span>
+            <span><b>03</b> FLEXIBLE BY DESIGN</span>
+          </div>
+        </div>
+        <div className="hero-visual" aria-label="Illustration of a daily task card">
+          <div className="visual-orbit orbit-one" />
+          <div className="visual-orbit orbit-two" />
+          <div className="phone-frame">
+            <div className="phone-status"><span>9:41</span><span>••• ▰</span></div>
+            <div className="phone-content">
+              <span className="phone-kicker">YOUR NEXT MOVE</span>
+              <h2>Make space<br />to focus.</h2>
+              <div className="phone-task">
+                <span className="phone-task__dot" />
+                <div><strong>Read 10 pages</strong><small>Today · 10:30 AM</small></div>
+                <span className="phone-check">✓</span>
+              </div>
+              <div className="phone-progress"><span /></div>
+              <div className="phone-actions"><span>START</span><span>DONE</span><span>SNOOZE</span></div>
+              <div className="phone-mic"><span>●</span> PRESS TO SPEAK</div>
+            </div>
+          </div>
+          <div className="floating-note note-top"><span>✓</span> LOCAL BY DEFAULT</div>
+          <div className="floating-note note-bottom">ONE STEP AT A TIME <span>↗</span></div>
+        </div>
+      </section>
+
+      <section className="manifesto">
+        <div className="shell manifesto-inner">
+          <span className="eyebrow">THE CADENCE PRINCIPLE</span>
+          <p>Consistency is built by <em>returning</em>, not by never falling behind.</p>
+          <span className="manifesto-mark">C.</span>
+        </div>
+      </section>
+
+      <section className="section shell" id="loop">
+        <div className="section-heading">
+          <span className="eyebrow">A SIMPLE SYSTEM / FIVE PARTS</span>
+          <h2>THE DAILY<br /><span>RHYTHM.</span></h2>
+          <p>One connected loop turns intention into action, then gives you a calm moment to review what happened.</p>
+        </div>
+        <CoreLoop />
+      </section>
+
+      <section className="privacy-band">
+        <div className="shell privacy-grid">
+          <div><span className="eyebrow">DESIGNED TO WORK OFFLINE</span><h2>YOUR DAY.<br />YOUR DEVICE.</h2></div>
+          <div className="privacy-copy">
+            <p>Tasks live in a local Room database. Briefings are generated deterministically on the phone. Reminders use Android AlarmManager. Cadence does not require an account, cloud sync, AI endpoint, or mobile data for its core loop.</p>
+            <div className="privacy-tags"><span>ROOM / SQLITE</span><span>LOCAL ALARMS</span><span>ON-DEVICE SPEECH WHEN AVAILABLE</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section shell setup-section" id="device-setup">
+        <div className="section-heading">
+          <span className="eyebrow">FIRST-RUN CHECKLIST / TECNO POP 7</span>
+          <h2>SET UP YOUR<br /><span>REMINDERS.</span></h2>
+          <p>These Android and HiOS settings help Cadence deliver prompts. The exact menu labels can vary by region and firmware version.</p>
+        </div>
+        <div className="setup-list">
+          {setupSteps.map((step) => (
+            <article className="setup-row" key={step.number}>
+              <span className="setup-number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.copy}</p>
+            </article>
+          ))}
+        </div>
+        <p className="setup-warning">Important: Android can delay inexact alarms, and HiOS may restrict background activity. A settings checklist is not proof of delivery. Complete the seven-day on-device verification before relying on Cadence for critical reminders.</p>
+      </section>
+
+      <section className="download-section">
+        <div className="shell download-grid">
+          <div className="download-copy">
+            <span className="eyebrow">NO SUBSCRIPTION / NO SIGN-UP</span>
+            <h2>START<br /><span>WITH TODAY.</span></h2>
+            <p>Install the Android app, schedule one meaningful task, and begin the loop. The download panel checks the project’s latest GitHub Release for the APK and its exact file size.</p>
+            <p className="device-note">Target validation device: TECNO POP 7 · BF6 · Android 12 · HiOS V11.0.0</p>
+          </div>
+          <a className="button button--primary" href="#download">Go to download ↑</a>
+        </div>
+      </section>
+
+      <footer className="site-footer shell">
+        <a className="wordmark" href="#top">CADENCE<span>•</span></a>
+        <p>Built for the next step, not a perfect streak.</p>
+        <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability" target="_blank" rel="noreferrer">Source on GitHub ↗</a>
+      </footer>
+    </main>
+  );
 }
