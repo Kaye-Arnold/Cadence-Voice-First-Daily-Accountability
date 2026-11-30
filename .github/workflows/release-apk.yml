@@ -1,13 +1,15 @@
-name: Android CI and release
+name: Android CI and APK release
 on:
   push:
     branches: [main]
     tags: ['v*.*.*']
   pull_request:
-    paths: ['android/**', '.github/workflows/release-apk.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: cadence-android-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -17,52 +19,95 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests and lint
+      - name: Test and lint
         run: ./gradlew testDebugUnitTest lintDebug
-      - name: Configure optional release signing
+      - name: Build debug artifact for non-tag runs
+        if: github.ref_type != 'tag'
+        run: ./gradlew assembleDebug
+      - name: Validate release version and signing secrets
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing release signing secret $name"; exit 1; fi
+          done
+          python3 - <<'PY'
+          import os, re, subprocess
+          tag = os.environ['TAG']
+          def code(t):
+              m = re.fullmatch(r'v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', t)
+              if not m: return None
+              major, minor, patch = map(int, m.groups())
+              if major > 2099 or minor > 999 or patch > 999: return None
+              return major * 1_000_000 + minor * 1_000 + patch
+          value = code(tag)
+          if value is None or value <= 1:
+              raise SystemExit('Tag must be vMAJOR.MINOR.PATCH with major <= 2099, minor/patch <= 999 and versionCode > 1')
+          tags = subprocess.check_output(['git', 'tag', '--list'], text=True).splitlines()
+          if any((code(t) or 0) >= value for t in tags if t != tag):
+              raise SystemExit('A different tag already has an equal or higher versionCode')
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              env.write(f'CADENCE_VERSION_CODE={value}\nCADENCE_VERSION_NAME={tag[1:]}\n')
+          PY
+      - name: Build signed release and checksum
+        if: github.ref_type == 'tag'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            python3 - <<'PY'
-          import base64, os
-          from pathlib import Path
-          p = Path.cwd() / 'release.keystore'
-          p.write_bytes(base64.b64decode(os.environ['KEYSTORE_BASE64'], validate=True))
-          def escape(s):
-              return s.replace('\\', '\\\\').replace('\n', '\\n').replace('\r', '\\r').replace('=', '\\=').replace(':', '\\:')
-          Path('keystore.properties').write_text('\n'.join(f'{k}={escape(v)}' for k,v in {
-              'storeFile': str(p), 'storePassword': os.environ['KEYSTORE_PASSWORD'],
-              'keyAlias': os.environ['KEY_ALIAS'], 'keyPassword': os.environ['KEY_PASSWORD']}.items()) + '\n')
-          PY
-          else
-            echo 'Signing secrets incomplete; release will use debug signing.'
-          fi
-      - name: Build release APK
-        run: ./gradlew assembleRelease
-      - name: Prepare artifact
-        run: cp app/build/outputs/apk/release/app-release.apk cadence-android-latest.apk
+          set -euo pipefail
+          export KEYSTORE_PATH="$RUNNER_TEMP/cadence-release.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk cadence-android-latest.apk
+          sha256sum cadence-android-latest.apk > cadence-android-latest.apk.sha256
       - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
         with:
-          name: cadence-android-apk
-          path: android/cadence-android-latest.apk
-      - name: Publish tagged release
-        if: startsWith(github.ref, 'refs/tags/v')
+          name: cadence-android-release
+          path: |
+            android/cadence-android-latest.apk
+            android/cadence-android-latest.apk.sha256
+          if-no-files-found: error
+      - name: Publish release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: |
-          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            gh release create "$TAG" cadence-android-latest.apk --title "Cadence $TAG" --generate-notes
-          else
-            echo "Not a semantic version tag; skipping release."
-          fi
+        run: gh release create "$TAG" cadence-android-latest.apk cadence-android-latest.apk.sha256 --title "Cadence $TAG" --generate-notes
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run typecheck
