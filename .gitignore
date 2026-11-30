@@ -9,3 +9,5 @@ android/keystore.properties
 .env*
 !.env.example
 .DS_Store
+
+*.tsbuildinfo
