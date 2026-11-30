@@ -1,0 +1,69 @@
+name: Android CI and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    paths: ['android/**', '.github/workflows/release-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests and lint
+        run: ./gradlew testDebugUnitTest lintDebug
+      - name: Configure optional release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          p = Path.cwd() / 'release.keystore'
+          p.write_bytes(base64.b64decode(os.environ['KEYSTORE_BASE64'], validate=True))
+          def escape(s):
+              return s.replace('\\', '\\\\').replace('\n', '\\n').replace('\r', '\\r').replace('=', '\\=').replace(':', '\\:')
+          Path('keystore.properties').write_text('\n'.join(f'{k}={escape(v)}' for k,v in {
+              'storeFile': str(p), 'storePassword': os.environ['KEYSTORE_PASSWORD'],
+              'keyAlias': os.environ['KEY_ALIAS'], 'keyPassword': os.environ['KEY_PASSWORD']}.items()) + '\n')
+          PY
+          else
+            echo 'Signing secrets incomplete; release will use debug signing.'
+          fi
+      - name: Build release APK
+        run: ./gradlew assembleRelease
+      - name: Prepare artifact
+        run: cp app/build/outputs/apk/release/app-release.apk cadence-android-latest.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cadence-android-apk
+          path: android/cadence-android-latest.apk
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            gh release create "$TAG" cadence-android-latest.apk --title "Cadence $TAG" --generate-notes
+          else
+            echo "Not a semantic version tag; skipping release."
+          fi
