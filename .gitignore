@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.gradle/
+**/build/
+local.properties
+android/keystore.properties
+*.jks
+*.keystore
+.env*
+!.env.example
+.DS_Store

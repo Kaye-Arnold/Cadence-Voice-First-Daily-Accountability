@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cadence</string>
+    <string name="notification_channel_prompts">Execution prompts</string>
+    <string name="notification_channel_prompts_desc">Voice prompts and task reminders</string>
+</resources>
