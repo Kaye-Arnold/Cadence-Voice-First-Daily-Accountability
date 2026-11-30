@@ -1,43 +1,62 @@
 # Cadence
 
-A native, voice-first daily accountability app and its download website. Plan → Prompt → Act → Report → Reflect. Tasks, reports and reflections are stored locally in Room; the Android app does not require an account or network access.
+Cadence is an offline-first Android accountability app and a Next.js release site. The Android core uses Room, local alarms, and optional on-device speech; it does not request internet access or require an account. Source baseline: the `cadence-monorepo` revision supplied in `Kaye-Arnold/Agentic-Bucket` (commit `7f1ac98`).
+
+## Build and validation status
+
+A successful build or a high-priority notification is not a delivery guarantee. Android/HiOS can suppress notifications or delay alarms, especially in battery saver, after force-stop or while the phone is off. Follow [the device validation protocol](docs/DEVICE_VALIDATION.md) on the actual TECNO POP 7 / BF6. The <90 MB PSS and <1.2 s cold-start targets are **not proven** by source code. Do not rely on this app for critical reminders until tested.
 
 ## Android
 
-Open `android/` in Android Studio with JDK 17 and Android SDK 34, or run:
+Open `android/` in Android Studio with JDK 17 and SDK 35. From the command line:
 
 ```sh
 cd android
-./gradlew testDebugUnitTest lintDebug assembleRelease
+./gradlew testDebugUnitTest lintDebug assembleDebug
+# Requires a connected device/emulator:
+./gradlew connectedDebugAndroidTest
 ```
 
-The release build uses `android/keystore.properties` if configured; otherwise it is signed with the debug key. Debug-signed APKs are for evaluation only and cannot update a differently signed installation. Back up data before uninstalling or changing signing keys. Use the same private release key for all production updates.
+Choose a future date and time for a task. Start it, add a typed or on-device voice report, and mark it done. In Wrap up, save a typed or spoken daily reflection. Data is local and Android backup is disabled. Speech depends on a device-provided offline model; typing remains available. The app does not implement account recovery or cloud backup.
 
-Create a task with a future prompt, start it, then complete with a typed or on-device voice report and add a reflection. The exact state graph is enforced in SQLite triggers and checked by the repository. Snoozed and rescheduled tasks are terminal states under the specified state graph; they still receive their scheduled prompt, and a new task can be created to continue planning. Completed and skipped tasks can be rolled over to pending. Snooze is ten minutes from the action.
+### Database and upgrade
 
-Alarms use exact scheduling when permitted, otherwise Android's inexact idle-compatible fallback. On reboot, time, timezone, and package changes, active prompts are re-registered, including missed prompts (which may fire immediately). Device manufacturers may still delay or suppress background work. A notification is always posted for a prompt, while TTS is best-effort. Android notification permission/channel settings, a TTS engine and voice audio volume affect delivery. Speech reports use on-device recognition only, timeout after four seconds, and always have an editable text fallback; device language/recognition services may be missing.
+The application ID is `dev.cadence.app`. A Room 1→2 migration preserves existing tasks from **the revised `dev.cadence.app` v1**, adds nullable reports and delivery tracking, and creates a `daily_reflections` table keyed by local date. As v1 did not track delivery, already-past reminders are marked delivered during migration rather than replayed. SQLite triggers enforce initial and allowed status transitions on every database open; the compare-and-set DAO guards stale UI operations. The state graph includes recovery edges from `SNOOZED` and `RESCHEDULED` to `IN_PROGRESS` or `SKIPPED` so those states remain actionable. Completed/skipped items may be reopened tomorrow.
 
-### TECNO POP 7 setup
+The older `com.cadence.accountability` app from this repository's prior implementation is a **different Android application ID**. This APK installs alongside it and cannot read its private database or update it in place. No automatic cross-app data migration is provided. Even with the same ID, in-place upgrades require the same signing certificate and a non-decreasing version code.
 
-1. Download the APK from the website or GitHub Releases. Allow installs from the browser/file manager if prompted.
-2. Enable Cadence notifications in system app settings (Android 13+ also prompts for runtime permission).
-3. Open Cadence and tap **Allow exact alarms** to grant Alarms & reminders. If unavailable, reminders can be late.
-4. Open **battery settings** in Cadence, exempt it from battery optimization, and enable auto-start / exclude it from Phone Master, DuraSpeed and battery cleanup where present. Settings names vary by HiOS version.
-5. Schedule a test prompt, lock the screen and verify delivery. Recheck settings after updates or reboot.
+### Reminder behavior
 
-Performance targets (PSS <90 MB and cold start <1.2 s) and HiOS alarm survival require measurement on the actual device; these are goals, not verified guarantees. Offline voice and TTS depend on installed Android services.
+The alarm receiver validates and atomically claims the current scheduled instant in Room and attempts a high-priority, tappable notification before optional TTS. Duplicate or stale alarms cannot claim the same scheduled instant. TTS initialization has a 2.5-second limit and is not the delivery mechanism. Notifications may be denied or disabled; audio is suppressed without the optional DND policy access, in silent/DND mode, or when a local voice is unavailable. The system may reclaim the process between the database operation and notification delivery; these mechanisms do **not** guarantee exactly-once delivery.
+
+On boot, time or timezone change, package update, or exact-alarm grant, eligible alarms are reconciled. Undelivered reminders up to 15 minutes overdue are scheduled immediately; older ones remain visible in the task list but are marked as handled and are not replayed. A normal inexact alarm can be delayed longer by the OS. A timezone change preserves the original absolute instant; the displayed local time may change. Exact permission is checked before scheduling; without it, the inexact idle-compatible fallback may be late. Today’s list is refreshed at local midnight and on time/date/timezone broadcasts.
+
+On TECNO/HiOS, enable notifications and Alarms & reminders; exempt Cadence from battery optimization and review auto-start, Phone Master and DuraSpeed controls. Labels vary by firmware. Test with the screen locked and after reboot. Force-stop and OEM restrictions can still prevent delivery.
+
+## Release signing
+
+CI runs Android unit tests and lint, and web lint/build/typecheck on PRs and main. Non-tag runs build a debug APK only. A tag matching `vMAJOR.MINOR.PATCH` builds a release **only if all** `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` secrets are present and valid; missing or invalid signing fails the tag job. The workflow publishes `cadence-android-latest.apk` and `cadence-android-latest.apk.sha256` to GitHub Releases. Keep and back up the same private signing key for every update; do not commit it.
+
+Public tag version code is `major * 1_000_000 + minor * 1_000 + patch` (major ≤ 2099, minor/patch ≤ 999). CI rejects a tag that is not strictly newer than other semantic tags in the checkout. The local default is version code `1000000` / `1.0.0`. Coordinate release tagging to avoid simultaneous release races and confirm the version code exceeds any previously distributed `dev.cadence.app` version. Debug artifacts are not public releases and are not interchangeable with production signing.
+
+Verify a downloaded APK against the release's checksum:
+
+```sh
+sha256sum cadence-android-latest.apk
+# Compare the output with cadence-android-latest.apk.sha256 on the GitHub release.
+```
+
+A checksum detects corruption but does not authenticate a maliciously replaced APK and checksum. Verify the signing certificate independently with Android build-tools `apksigner verify --print-certs` against a trusted published fingerprint before installing. The site displays GitHub's asset digest when available, or tries the published checksum file; it does not itself verify the downloaded bytes.
 
 ## Website
 
 ```sh
 cd web
 npm ci
+npm run lint
+npm run build
+npm run typecheck
 npm run dev
-# npm run build
 ```
 
-Set Vercel's root directory to `web`. The browser fetches the latest GitHub release from the public API, and shows its APK size, tag and direct download link. If no release exists or the API is unavailable/rate-limited, it links to the releases page instead. Google Fonts and the release fetch require internet; the Android app remains offline-first.
-
-## CI and releases
-
-`.github/workflows/release-apk.yml` tests, lints and builds on main, Android pull requests and version tags. Set all four repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` for release signing. If any are absent, the workflow uses debug signing. Push a tag matching `vMAJOR.MINOR.PATCH` to publish a GitHub Release with `cadence-android-latest.apk`. Protect the release key and never commit it.
+On Vercel, set the root directory to `web`. Fonts are bundled locally with their OFL licenses. The hero queries GitHub's latest release for the exact named APK, displays its version, size and checksum when available, and provides retry and a releases-page fallback. The web page and release API need network access; the Android core does not. GitHub rate limits, missing assets and browser CORS can prevent loading release metadata or the checksum.

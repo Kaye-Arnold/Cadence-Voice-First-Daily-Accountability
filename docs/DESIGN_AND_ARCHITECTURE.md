@@ -1,0 +1,8 @@
+# Cadence architecture
+
+- Android uses Material 3, Room and AlarmManager. It has no `INTERNET` permission and no hosted database. Device-provided recognition and TTS require installed offline resources.
+- `dev.cadence.app` Room schema v2 adds task reports, per-local-day reflections, and a delivered scheduled instant. Migration 1→2 preserves task rows and avoids replaying past v1 reminders. SQL triggers enforce the documented state graph and DAO compare-and-set guards stale updates.
+- Alarms are identified by task ID and carry the scheduled instant. The receiver atomically checks due state and claims that instant, attempts a tappable notification, then optionally speaks with a bounded TTS initialization. External notification delivery and database commits cannot be perfectly atomic; OS permission, process death and OEM restrictions remain limitations.
+- Recovery schedules future and recent (≤15 minutes overdue) undelivered alarms; older missed prompts are marked handled and remain visible as tasks. The timestamp is absolute, not a recurring local wall-clock time. Today’s query refreshes at local midnight and on time/date/timezone broadcasts.
+- The website is an App Router site with Material 3-inspired tonal roles, locally bundled Bebas Neue and DM Sans fonts and their OFL licenses. It queries public GitHub Releases for the exact APK and SHA-256 metadata or sidecar. A displayed checksum is not an independent signature verification.
+- The Android application ID changed from the earlier `com.cadence.accountability` implementation. Android does not migrate data across app IDs. Release signing and device tests are detailed in the root README and `DEVICE_VALIDATION.md`.
