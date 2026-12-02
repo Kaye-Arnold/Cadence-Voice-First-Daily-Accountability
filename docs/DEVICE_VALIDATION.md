@@ -90,3 +90,11 @@ These checks are **pending until performed** on real hardware and a clean CI bui
 - Interrupt the process after claim and before outcome recording. After the lease and app restart, verify `RECOVERY` and explicit retry. Reboot and clock-change cases, duplicate intents, stale alarms and the documented grace period must be exercised on BF6.
 - Test a v2 database with previously claimed reminders; migration must label those outcomes `LEGACY_UNKNOWN`. Verify no automatic replay and confirm explicit retry.
 - Test Done with normal, empty, stale and failing reports. Verify one atomic status/report write, no partial completion, and unchanged fields on failure. Run `connectedDebugAndroidTest` against API 31+ before merging.
+
+## M3 task visibility and draft recovery (not yet run)
+
+- With mobile data off, create tasks for earlier today, a prior day, and several future days. Check the Today view and Upcoming/Overdue lists at the due-time boundary, midnight, and after changing time zone. Verify all remain actionable and display their full local dates.
+- Complete a task twice with different reports, reopening it between completions. Verify it remains discoverable in History after reopening and that report history shows both records in newest-first order; check skipped and migrated legacy tasks too.
+- Type a task and time, navigate away and back, then restart the app after the draft has persisted. Confirm both fields return. Test invalid input and an injected database failure: the draft must remain; a successful creation must not leave a duplicate draft or duplicate task.
+- Simulate failure after task insertion but during alarm scheduling: the UI must say the task was saved and avoid encouraging a duplicate submission. Verify alarm recovery on the next app start.
+- Run `connectedDebugAndroidTest` for the v3→v4 migration, transactional draft creation, history queries and earlier M1/M2 regression tests. This section is a test plan, not evidence of execution.

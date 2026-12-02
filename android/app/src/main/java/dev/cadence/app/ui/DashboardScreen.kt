@@ -22,11 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import android.app.DatePickerDialog
@@ -51,7 +47,15 @@ fun DashboardScreen(
     onSpeechTextConsumed: () -> Unit,
     speechTarget: String,
     onVoice: (String) -> Unit,
-    onAddTask: (String, Long) -> Unit,
+    draftState: TaskDraftUiState,
+    onDraftTitle: (String) -> Unit,
+    onDraftTime: (Long) -> Unit,
+    onSaveDraft: () -> Unit,
+    onRetryDraftLoad: () -> Unit,
+    onBrowse: () -> Unit,
+    onHistory: (TaskEntity) -> Unit,
+    reportDrafts: Map<String, String>,
+    onReportDraftChange: (String, String) -> Unit,
     onComplete: (String, String) -> Unit,
     onRetryReminder: (String) -> Unit,
     onTransition: (String, TaskStatus) -> Unit,
@@ -61,13 +65,12 @@ fun DashboardScreen(
     onSetup: () -> Unit,
     onWrapUp: () -> Unit
 ) {
-    var draft by rememberSaveable { mutableStateOf("") }
-    var scheduled by rememberSaveable { mutableStateOf(System.currentTimeMillis() + 60 * 60_000L) }
-    var timeError by remember { mutableStateOf("") }
+    val draft = draftState.draft.title
+    val scheduled = draftState.draft.scheduledTime
     val context = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(speechText) {
         if (speechText.isNotBlank() && speechTarget == "plan") {
-            draft = speechText
+            onDraftTitle(speechText)
             onSpeechTextConsumed()
         }
     }
@@ -107,31 +110,31 @@ fun DashboardScreen(
             Text("Add a task", style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 value = draft,
-                onValueChange = { draft = it.take(120) },
+                onValueChange = onDraftTitle,
+                enabled = !draftState.loading && !draftState.saving,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 label = { Text("What needs your attention?") },
                 placeholder = { Text("e.g. Review lecture notes") }
             )
-            OutlinedButton(onClick = {
+            OutlinedButton(enabled = !draftState.loading && !draftState.saving, onClick = {
                 val cal = Calendar.getInstance().apply { timeInMillis = scheduled }
                 DatePickerDialog(context, { _, year, month, day ->
                     cal.set(year, month, day)
                     TimePickerDialog(context, { _, hour, minute ->
                         cal.set(Calendar.HOUR_OF_DAY, hour); cal.set(Calendar.MINUTE, minute)
                         cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
-                        scheduled = cal.timeInMillis
-                        timeError = if (scheduled <= System.currentTimeMillis()) "Choose a future time." else ""
+                        onDraftTime(cal.timeInMillis)
                     }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
                 }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
             }) { Text("When: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(scheduled))}") }
-            if (timeError.isNotEmpty()) Text(timeError, color = MaterialTheme.colorScheme.error)
+            draftState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (draftState.loading && draftState.message != null) TextButton(onClick = onRetryDraftLoad) { Text("Retry loading draft") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = {
-                    if (scheduled <= System.currentTimeMillis()) timeError = "Choose a future time."
-                    else if (draft.isNotBlank()) { onAddTask(draft, scheduled); draft = "" }
-                }, enabled = draft.isNotBlank()) { Text("Add task") }
-                OutlinedButton(onClick = { onVoice("plan") }) { Text("● Speak") }
+                Button(onClick = onSaveDraft, enabled = !draftState.loading && !draftState.saving && draft.isNotBlank()) {
+                    Text(if (draftState.saving) "Saving…" else "Add task")
+                }
+                OutlinedButton(onClick = { onVoice("plan") }, enabled = !draftState.loading && !draftState.saving) { Text("● Speak") }
             }
             Text("Voice uses the on-device recognizer when available. Text entry is always available.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -145,6 +148,7 @@ fun DashboardScreen(
             )
         }
 
+        OutlinedButton(onClick = onBrowse, modifier = Modifier.fillMaxWidth()) { Text("Upcoming, overdue & history") }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Today's rhythm", style = MaterialTheme.typography.titleLarge)
             TextButton(onClick = onWrapUp) { Text("Wrap up") }
@@ -155,7 +159,9 @@ fun DashboardScreen(
             }
         } else {
             tasks.forEach { task ->
-                TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder)
+                key(task.id) {
+                    TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange)
+                }
             }
         }
         TextButton(onClick = onSetup, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Reminder & device setup") }
@@ -179,7 +185,7 @@ private fun CheckInCard(task: TaskEntity, onReady: () -> Unit, onPause: () -> Un
 }
 
 @Composable
-private fun TaskCard(
+internal fun TaskCard(
     task: TaskEntity,
     onTransition: (String, TaskStatus) -> Unit,
     onReschedule: (String) -> Unit,
@@ -189,15 +195,18 @@ private fun TaskCard(
     onSpeechTextConsumed: () -> Unit,
     onVoice: (String) -> Unit,
     onComplete: (String, String) -> Unit,
-    onRetryReminder: (String) -> Unit
+    onRetryReminder: (String) -> Unit,
+    onHistory: (TaskEntity) -> Unit,
+    reportDrafts: Map<String, String>,
+    onReportDraftChange: (String, String) -> Unit
 ) {
-    var report by rememberSaveable(task.id) { mutableStateOf(task.reportText.orEmpty()) }
+    val report = reportDrafts[task.id] ?: task.reportText.orEmpty()
     androidx.compose.runtime.LaunchedEffect(speechText, speechTarget) {
         if (speechText.isNotBlank() && speechTarget == "report:${task.id}") {
-            report = speechText; onSpeechTextConsumed()
+            onReportDraftChange(task.id, speechText); onSpeechTextConsumed()
         }
     }
-    val time = DateTimeFormatter.ofPattern("h:mm a").format(Instant.ofEpochMilli(task.scheduledTime).atZone(ZoneId.systemDefault()))
+    val time = DateTimeFormatter.ofPattern("EEE, d MMM yyyy · h:mm a").format(Instant.ofEpochMilli(task.scheduledTime).atZone(ZoneId.systemDefault()))
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -208,7 +217,7 @@ private fun TaskCard(
                 Text(task.status.name.replace('_', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
             if (task.status == TaskStatus.IN_PROGRESS) {
-                OutlinedTextField(value = report, onValueChange = { report = it }, label = { Text("How did it go?") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = report, onValueChange = { onReportDraftChange(task.id, it) }, label = { Text("How did it go?") }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onVoice("report:${task.id}") }) { Text("Speak report") }
                 }
@@ -230,6 +239,7 @@ private fun TaskCard(
                 if (task.reminderState in setOf("UNAVAILABLE", "RECOVERY", "MISSED", "LEGACY_UNKNOWN"))
                     TextButton(onClick = { onRetryReminder(task.id) }) { Text("Retry reminder") }
             }
+            TextButton(onClick = { onHistory(task) }) { Text("Report history") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 when (task.status) {
                     TaskStatus.PENDING -> {

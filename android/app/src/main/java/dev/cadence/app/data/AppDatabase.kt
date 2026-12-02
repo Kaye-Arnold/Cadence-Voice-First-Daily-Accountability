@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [TaskEntity::class, DailyReflection::class, TaskReport::class], version = 3, exportSchema = false)
+@Database(entities = [TaskEntity::class, DailyReflection::class, TaskReport::class, TaskDraft::class], version = 4, exportSchema = false)
 @TypeConverters(TaskConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
@@ -33,6 +33,12 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("UPDATE tasks SET reminderState = 'LEGACY_UNKNOWN' WHERE deliveredScheduledTime IS NOT NULL")
             }
         }
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS task_draft (id INTEGER NOT NULL PRIMARY KEY, title TEXT NOT NULL, scheduledTime INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_task_reports_taskId_createdAt ON task_reports (taskId, createdAt)")
+            }
+        }
         private fun installTriggers(db: SupportSQLiteDatabase) {
             db.execSQL("""CREATE TRIGGER IF NOT EXISTS tasks_initial_status BEFORE INSERT ON tasks
                 WHEN NEW.status != 'PENDING' OR EXISTS (SELECT 1 FROM tasks WHERE id = NEW.id) BEGIN SELECT RAISE(ABORT, 'Invalid initial task status'); END""")
@@ -53,7 +59,7 @@ abstract class AppDatabase : RoomDatabase() {
         }
         fun build(context: Context, name: String): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) { installTriggers(db) }
                 }).build()

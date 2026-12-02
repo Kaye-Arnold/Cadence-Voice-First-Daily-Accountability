@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.cadence.app.data.AppDatabase
+import dev.cadence.app.data.TaskEntity
 import dev.cadence.app.data.TaskRepository
 import dev.cadence.app.data.TaskStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -48,6 +50,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }.distinctUntilChanged()
     val tasks = day.flatMapLatest { repository.observeDay(it.date, it.zone) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val activeTasks = repository.observeActive().map<List<TaskEntity>, List<TaskEntity>?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val historyTasks = repository.observeHistory().map<List<TaskEntity>, List<TaskEntity>?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    fun reportsFor(id: String) = repository.observeReports(id)
+    val taskDraft = TaskDraftController(viewModelScope, repository)
     val reflection = day.flatMapLatest { repository.observeReflection(it.date) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val error = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
@@ -56,7 +64,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun runAction(block: suspend () -> Unit) = viewModelScope.launch {
         try { error.value = null; block() } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; error.value = e.message ?: "Could not save. Please try again." }
     }
-    fun addTask(title: String, time: Long) = runAction { repository.add(title, time) }
     fun transition(id: String, status: TaskStatus) = runAction { if (!repository.transition(id, status)) error.value = "Task changed. Please try again." }
     fun completeWithReport(id: String, text: String) = runAction {
         if (!repository.completeWithReport(id, text)) error.value = "Task changed. Your report was not saved; please try again."

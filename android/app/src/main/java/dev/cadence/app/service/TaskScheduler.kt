@@ -18,9 +18,9 @@ class TaskScheduler(private val context: Context) {
     enum class Precision { EXACT, INEXACT_FALLBACK }
 
     /** Re-read Room under a shared lock to converge after concurrent state changes. */
-    suspend fun reconcile(dao: TaskDao, taskId: String) = reconcileMutex.withLock {
+    suspend fun reconcile(dao: TaskDao, taskId: String): Precision? = reconcileMutex.withLock {
         val current = dao.getById(taskId)
-        if (current == null) cancel(taskId) else schedule(current)
+        if (current == null) { cancel(taskId); null } else schedule(current)
     }
 
     private fun schedule(task: TaskEntity): Precision? {
