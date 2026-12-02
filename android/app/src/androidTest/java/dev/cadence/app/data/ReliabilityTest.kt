@@ -37,6 +37,10 @@ class ReliabilityTest {
             assertEquals(100L, dao.getById("task")!!.deliveredScheduledTime!!)
             assertNull(delivered.deliver("task", 100, 104))
             assertEquals(2, attempts)
+            dao.insert(TaskEntity(id = "throws", title = "Throws", scheduledTime = 1))
+            assertNull(ReminderDelivery(db) { throw SecurityException("revoked") }.deliver("throws", 1, 2))
+            assertEquals("UNAVAILABLE", dao.getById("throws")!!.reminderState)
+            assertNull(dao.getById("throws")!!.deliveredScheduledTime)
         } finally { db.close() }
     }
 

@@ -37,9 +37,10 @@ object NotificationHelper {
             ensureChannel(context)
             val manager = context.getSystemService(NotificationManager::class.java) ?: return PromptOutcome.UNAVAILABLE
             if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return PromptOutcome.UNAVAILABLE
+            val channel = manager.getNotificationChannel(CHANNEL_ID) ?: return PromptOutcome.UNAVAILABLE
+            val groupBlocked = channel.group?.let { manager.getNotificationChannelGroup(it)?.isBlocked } == true
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled() ||
-                manager.getNotificationChannel(CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE ||
-                manager.getNotificationChannel(CHANNEL_ID) == null) return PromptOutcome.UNAVAILABLE
+                channel.importance == NotificationManager.IMPORTANCE_NONE || groupBlocked) return PromptOutcome.UNAVAILABLE
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentIntent(PendingIntent.getActivity(context, 0,
