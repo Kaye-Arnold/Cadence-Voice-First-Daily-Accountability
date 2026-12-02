@@ -60,3 +60,9 @@ npm run dev
 ```
 
 On Vercel, set the root directory to `web`. Fonts are bundled locally with their OFL licenses. The hero queries GitHub's latest release for the exact named APK, displays its version, size and checksum when available, and provides retry and a releases-page fallback. The web page and release API need network access; the Android core does not. GitHub rate limits, missing assets and browser CORS can prevent loading release metadata or the checksum.
+
+### Reminder outcome and completion integrity (schema v3)
+
+A reminder transitions from `PENDING` to `CLAIMED`, then either `SUBMITTED` (Android accepted `notify()`) or `UNAVAILABLE` (permission, app/channel settings, or a notification error). Submission does **not** prove that the user saw or heard the notification. Interrupted claims become `RECOVERY` after a two-minute lease when the app is open or recovery runs; reminders outside the reboot grace window are `MISSED`. These states appear on the task card with an explicit retry action. v2 claimed reminders migrate to `LEGACY_UNKNOWN`, because the former marker could not establish whether a notification was posted. No automatic replay is attempted for these ambiguous records.
+
+The Done action writes the completion status, latest report, and report-history record in one Room transaction; a stale or invalid state changes neither. Report text in the editor is a draft until Done, and may be empty. Each completion appends an immutable report record, so reopening and completing again does not overwrite earlier reports. The task card shows the latest report; browsing report history is deferred to M3. A crash after Android accepts a notification but before its database outcome commits may result in a retry; the notification uses a stable task ID so it replaces the same notification. Device policy, channel settings, DND, force-stop, and process death can still prevent or delay an alert.

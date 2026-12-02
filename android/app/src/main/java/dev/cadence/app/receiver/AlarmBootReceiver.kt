@@ -21,14 +21,15 @@ class AlarmBootReceiver : BroadcastReceiver() {
                 val dao = AppDatabase.getInstance(app).taskDao()
                 val scheduler = TaskScheduler(app)
                 val now = System.currentTimeMillis()
+                dao.recoverInterrupted(now - CLAIM_LEASE_MS, now)
                 dao.getAlarmEligibleTasks().forEach { task ->
                     if (task.scheduledTime < now - MISSED_GRACE_MS) {
                         // Old reminders stay visible in the task list but are not replayed.
-                        dao.claimDue(task.id, task.scheduledTime, now)
+                        dao.markMissed(task.id, task.scheduledTime)
                     } else scheduler.reconcile(dao, task.id)
                 }
             } finally { pending.finish() }
         }
     }
-    companion object { const val MISSED_GRACE_MS = 15 * 60_000L }
+    companion object { const val MISSED_GRACE_MS = 15 * 60_000L; const val CLAIM_LEASE_MS = 2 * 60_000L }
 }

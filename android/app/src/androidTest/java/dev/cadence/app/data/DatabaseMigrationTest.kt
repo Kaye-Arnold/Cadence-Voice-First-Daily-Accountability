@@ -35,12 +35,13 @@ class DatabaseMigrationTest {
                 dao.insert(TaskEntity(id = id, title = id, scheduledTime = 10))
                 var state = TaskStatus.PENDING
                 for (next in paths.getValue(from)) {
-                    assertEquals(1, dao.transitionIfCurrent(id, state, next, 10)); state = next
+                    val changed = if (next == TaskStatus.COMPLETED) dao.completeWithReport(id, "report") else dao.transitionIfCurrent(id, state, next, 10)
+                    assertEquals(1, changed); state = next
                 }
                 val expected = dev.cadence.app.domain.TaskStateMachine.canTransition(from, to)
                 try {
-                    assertEquals(1, dao.transitionIfCurrent(id, from, to, 10))
-                    assertTrue("Unexpectedly allowed $from -> $to", expected)
+                    val changed = if (to == TaskStatus.COMPLETED) dao.completeWithReport(id, "report") else dao.transitionIfCurrent(id, from, to, 10)
+                    if (expected) assertEquals(1, changed) else assertEquals(0, changed)
                 } catch (e: SQLiteException) {
                     assertFalse("Unexpectedly rejected $from -> $to", expected)
                 }
@@ -72,7 +73,8 @@ class DatabaseMigrationTest {
             assertEquals(0, dao.claimDue("old", 1, 11))
             assertEquals(1, dao.claimDue("old", 10, 11))
             assertEquals(0, dao.claimDue("old", 10, 11))
-            dao.saveReport("old", "Made progress")
+            assertEquals(1, dao.transitionIfCurrent("old", TaskStatus.SNOOZED, TaskStatus.IN_PROGRESS, 10))
+            assertEquals(1, dao.completeWithReport("old", "Made progress"))
             assertEquals("Made progress", dao.getById("old")!!.reportText)
             dao.saveReflection(DailyReflection("2026-11-30", "A good day"))
         } finally { db.close() }

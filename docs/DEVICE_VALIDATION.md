@@ -83,3 +83,10 @@ These checks are **pending until performed** on real hardware and a clean CI bui
 - At default and increased system font sizes, scroll the entire setup and wrap-up screens and operate every button on BF6. Test screen-reader focus and 48 dp targets.
 - Build two releases with the same signing key and successive semantic tags. Confirm the version codes increase, the second APK upgrades in place, and an unsigned/misconfigured tag job fails without creating a release. Independently compare APK SHA-256 and certificate fingerprints.
 - Test the web hero for successful metadata, absent APK, unavailable digest, API rate limiting/offline, and retry. Confirm the exact named APK is selected and the displayed checksum matches the release file. Test keyboard and narrow screens.
+
+## M1/M2 reliability regression gate (not yet run)
+
+- On Android 12 and 13+, deny notification permission or disable the app/channel, fire an alarm, and verify `UNAVAILABLE`, not `SUBMITTED`; re-enable notifications and use Retry. Check that a submitted notification is not described as user-visible delivery.
+- Interrupt the process after claim and before outcome recording. After the lease and app restart, verify `RECOVERY` and explicit retry. Reboot and clock-change cases, duplicate intents, stale alarms and the documented grace period must be exercised on BF6.
+- Test a v2 database with previously claimed reminders; migration must label those outcomes `LEGACY_UNKNOWN`. Verify no automatic replay and confirm explicit retry.
+- Test Done with normal, empty, stale and failing reports. Verify one atomic status/report write, no partial completion, and unchanged fields on failure. Run `connectedDebugAndroidTest` against API 31+ before merging.

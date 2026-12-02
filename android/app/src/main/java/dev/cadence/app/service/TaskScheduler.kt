@@ -24,7 +24,7 @@ class TaskScheduler(private val context: Context) {
     }
 
     private fun schedule(task: TaskEntity): Precision? {
-        if (task.status !in setOf(TaskStatus.PENDING, TaskStatus.SNOOZED, TaskStatus.RESCHEDULED) || task.deliveredScheduledTime != null) {
+        if (task.status !in setOf(TaskStatus.PENDING, TaskStatus.SNOOZED, TaskStatus.RESCHEDULED) || task.reminderState != "PENDING") {
             cancel(task.id)
             return null
         }
