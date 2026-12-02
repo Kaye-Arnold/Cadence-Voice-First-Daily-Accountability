@@ -58,7 +58,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun addTask(title: String, time: Long) = runAction { repository.add(title, time) }
     fun transition(id: String, status: TaskStatus) = runAction { if (!repository.transition(id, status)) error.value = "Task changed. Please try again." }
-    fun saveReport(id: String, text: String) = runAction { repository.saveReport(id, text) }
+    fun completeWithReport(id: String, text: String) = runAction {
+        if (!repository.completeWithReport(id, text)) error.value = "Task changed. Your report was not saved; please try again."
+    }
+    fun retryReminder(id: String) = runAction {
+        if (!repository.retryReminder(id)) error.value = "Reminder changed. Please try again."
+    }
+    init {
+        viewModelScope.launch {
+            try { repository.recoverAlarmsOnStart(System.currentTimeMillis()) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { error.value = "Could not recover reminders." }
+            while (true) {
+                try { repository.recoverInterruptedClaims(System.currentTimeMillis()) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { error.value = "Could not check interrupted reminders." }
+                delay(60_000L)
+            }
+        }
+    }
     fun saveReflection(text: String) = runAction { repository.saveReflection(LocalDate.now(), text) }
     fun rescheduleOneHour(id: String) = runAction { repository.rescheduleOneHour(id) }
     fun rescheduleTenMinutes(id: String) = runAction { repository.transition(id, TaskStatus.RESCHEDULED, System.currentTimeMillis() + 10 * 60_000L) }

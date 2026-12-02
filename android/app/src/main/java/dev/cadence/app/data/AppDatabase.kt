@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [TaskEntity::class, DailyReflection::class], version = 2, exportSchema = false)
+@Database(entities = [TaskEntity::class, DailyReflection::class, TaskReport::class], version = 3, exportSchema = false)
 @TypeConverters(TaskConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
@@ -22,9 +22,23 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("UPDATE tasks SET deliveredScheduledTime = scheduledTime WHERE scheduledTime <= strftime('%s','now') * 1000")
             }
         }
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN reminderState TEXT NOT NULL DEFAULT 'PENDING'")
+                db.execSQL("ALTER TABLE tasks ADD COLUMN reminderClaimedAt INTEGER")
+                db.execSQL("CREATE TABLE IF NOT EXISTS task_reports (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, taskId TEXT NOT NULL, reportText TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                // Preserve existing v2 reports even if a task was reopened before migration.
+                db.execSQL("INSERT INTO task_reports (taskId, reportText, createdAt) SELECT id, reportText, createdAt FROM tasks WHERE reportText IS NOT NULL")
+                // v2 recorded claims as delivery, so the actual outcome is unknowable.
+                db.execSQL("UPDATE tasks SET reminderState = 'LEGACY_UNKNOWN' WHERE deliveredScheduledTime IS NOT NULL")
+            }
+        }
         private fun installTriggers(db: SupportSQLiteDatabase) {
             db.execSQL("""CREATE TRIGGER IF NOT EXISTS tasks_initial_status BEFORE INSERT ON tasks
                 WHEN NEW.status != 'PENDING' OR EXISTS (SELECT 1 FROM tasks WHERE id = NEW.id) BEGIN SELECT RAISE(ABORT, 'Invalid initial task status'); END""")
+            db.execSQL("""CREATE TRIGGER IF NOT EXISTS tasks_complete_report BEFORE UPDATE OF status ON tasks
+                WHEN NEW.status = 'COMPLETED' AND OLD.status != 'COMPLETED' AND NEW.reportText IS NULL
+                BEGIN SELECT RAISE(ABORT, 'Completion requires a report'); END""")
             db.execSQL("""CREATE TRIGGER IF NOT EXISTS tasks_valid_transition BEFORE UPDATE OF status ON tasks
                 WHEN NEW.status != OLD.status AND NOT (
                     (OLD.status = 'PENDING' AND NEW.status IN ('IN_PROGRESS','SKIPPED','RESCHEDULED')) OR
@@ -39,7 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
         }
         fun build(context: Context, name: String): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, name)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) { installTriggers(db) }
                 }).build()

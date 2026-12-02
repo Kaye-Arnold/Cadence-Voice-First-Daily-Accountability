@@ -3,9 +3,10 @@ package dev.cadence.app.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.room.withTransaction
 import dev.cadence.app.data.AppDatabase
 import dev.cadence.app.service.NotificationHelper
+import dev.cadence.app.service.ReminderDelivery
+import dev.cadence.app.service.ReminderDispatcher
 import dev.cadence.app.service.TaskScheduler
 import dev.cadence.app.service.TtsService
 import kotlinx.coroutines.CoroutineScope
@@ -24,15 +25,11 @@ class AlarmReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val db = AppDatabase.getInstance(app)
-                val task = db.withTransaction {
-                    val dao = db.taskDao()
-                    if (dao.claimDue(id, scheduled, System.currentTimeMillis()) != 1) return@withTransaction null
-                    val current = dao.getById(id) ?: return@withTransaction null
-                    NotificationHelper.postTaskPrompt(app, current)
-                    current
-                } ?: return@launch
-                // Notification is already posted. Speech is optional and may be interrupted by Android.
-                withContext(Dispatchers.Main) { TtsService(app).announce(task) }
+                val delivery = ReminderDelivery(db) { NotificationHelper.postTaskPrompt(app, it) }
+                ReminderDispatcher(delivery::deliver) { task ->
+                    // TtsService independently checks user preference and audio/DND policy.
+                    withContext(Dispatchers.Main) { TtsService(app).announce(task) }
+                }.dispatch(id, scheduled, System.currentTimeMillis())
             } finally { pending.finish() }
         }
     }

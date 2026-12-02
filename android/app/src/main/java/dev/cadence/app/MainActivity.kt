@@ -113,7 +113,8 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 onAddTask = { title, time -> viewModel.addTask(title, time) },
-                                onSaveReport = { id, text -> viewModel.saveReport(id, text) },
+                                onComplete = { id, text -> viewModel.completeWithReport(id, text) },
+                                onRetryReminder = { id -> viewModel.retryReminder(id) },
                                 onTransition = { id, status -> viewModel.transition(id, status) },
                                 onReschedule = { id -> viewModel.rescheduleOneHour(id) },
                                 onRescheduleTenMinutes = { id -> viewModel.rescheduleTenMinutes(id) },

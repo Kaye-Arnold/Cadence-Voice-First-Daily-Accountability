@@ -3,6 +3,7 @@ package dev.cadence.app.data
 import android.content.Context
 import dev.cadence.app.domain.TaskStateMachine
 import dev.cadence.app.service.TaskScheduler
+import dev.cadence.app.receiver.AlarmBootReceiver
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
@@ -14,7 +15,26 @@ class TaskRepository(context: Context, private val dao: TaskDao) {
         day.atStartOfDay(zone).toInstant().toEpochMilli(), day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
     fun observeReflection(day: LocalDate) = dao.observeReflection(day.toString())
     suspend fun saveReflection(day: LocalDate, text: String) = dao.saveReflection(DailyReflection(day.toString(), text.trim()))
-    suspend fun saveReport(id: String, report: String) = dao.saveReport(id, report.trim())
+    suspend fun completeWithReport(id: String, report: String): Boolean {
+        val changed = dao.completeWithReport(id, report.trim()) == 1
+        if (changed) scheduler.reconcile(dao, id)
+        return changed
+    }
+    suspend fun retryReminder(id: String): Boolean {
+        if (dao.retryReminder(id) != 1) return false
+        scheduler.reconcile(dao, id)
+        return true
+    }
+    suspend fun recoverInterruptedClaims(now: Long) = dao.recoverInterrupted(now - AlarmBootReceiver.CLAIM_LEASE_MS, now)
+    /** Recover alarms lost across force-stop, interrupted scheduling or app process death. */
+    suspend fun recoverAlarmsOnStart(now: Long) {
+        recoverInterruptedClaims(now)
+        dao.getAlarmEligibleTasks().forEach { task ->
+            if (task.scheduledTime < now - AlarmBootReceiver.MISSED_GRACE_MS) {
+                dao.markMissed(task.id, task.scheduledTime)
+            } else scheduler.reconcile(dao, task.id)
+        }
+    }
 
     suspend fun add(title: String, scheduledTime: Long) {
         val clean = title.trim().take(120)
@@ -25,6 +45,7 @@ class TaskRepository(context: Context, private val dao: TaskDao) {
         scheduler.reconcile(dao, task.id)
     }
     suspend fun transition(id: String, target: TaskStatus, customTime: Long? = null): Boolean {
+        if (target == TaskStatus.COMPLETED) return false // Completion must include its report.
         val current = dao.getById(id) ?: return false
         if (!TaskStateMachine.canTransition(current.status, target)) return false
         val nextTime = when (target) {

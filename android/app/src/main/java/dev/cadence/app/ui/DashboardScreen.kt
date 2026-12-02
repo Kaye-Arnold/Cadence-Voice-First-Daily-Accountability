@@ -52,7 +52,8 @@ fun DashboardScreen(
     speechTarget: String,
     onVoice: (String) -> Unit,
     onAddTask: (String, Long) -> Unit,
-    onSaveReport: (String, String) -> Unit,
+    onComplete: (String, String) -> Unit,
+    onRetryReminder: (String) -> Unit,
     onTransition: (String, TaskStatus) -> Unit,
     onReschedule: (String) -> Unit,
     onRescheduleTenMinutes: (String) -> Unit,
@@ -154,7 +155,7 @@ fun DashboardScreen(
             }
         } else {
             tasks.forEach { task ->
-                TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onSaveReport)
+                TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder)
             }
         }
         TextButton(onClick = onSetup, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Reminder & device setup") }
@@ -187,7 +188,8 @@ private fun TaskCard(
     speechTarget: String,
     onSpeechTextConsumed: () -> Unit,
     onVoice: (String) -> Unit,
-    onSaveReport: (String, String) -> Unit
+    onComplete: (String, String) -> Unit,
+    onRetryReminder: (String) -> Unit
 ) {
     var report by rememberSaveable(task.id) { mutableStateOf(task.reportText.orEmpty()) }
     androidx.compose.runtime.LaunchedEffect(speechText, speechTarget) {
@@ -205,12 +207,28 @@ private fun TaskCard(
                 }
                 Text(task.status.name.replace('_', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
-            if (task.status in setOf(TaskStatus.IN_PROGRESS, TaskStatus.COMPLETED, TaskStatus.SKIPPED)) {
+            if (task.status == TaskStatus.IN_PROGRESS) {
                 OutlinedTextField(value = report, onValueChange = { report = it }, label = { Text("How did it go?") }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onVoice("report:${task.id}") }) { Text("Speak report") }
-                    TextButton(onClick = { onSaveReport(task.id, report) }) { Text("Save report") }
                 }
+            }
+            if (task.status == TaskStatus.COMPLETED && task.reportText != null) {
+                Text("Report: ${task.reportText}", style = MaterialTheme.typography.bodyMedium)
+            }
+            if (task.status in setOf(TaskStatus.PENDING, TaskStatus.SNOOZED, TaskStatus.RESCHEDULED)) {
+                val label = when (task.reminderState) {
+                    "CLAIMED" -> "Reminder claimed; notification outcome pending."
+                    "SUBMITTED" -> "Notification submitted to Android; visibility is not guaranteed."
+                    "UNAVAILABLE" -> "Notification unavailable. Check app and channel settings."
+                    "RECOVERY" -> "Reminder interrupted; awaiting recovery."
+                    "MISSED" -> "Reminder missed while the device was unavailable."
+                    "LEGACY_UNKNOWN" -> "Earlier reminder outcome is unknown."
+                    else -> ""
+                }
+                if (label.isNotEmpty()) Text(label, style = MaterialTheme.typography.bodySmall)
+                if (task.reminderState in setOf("UNAVAILABLE", "RECOVERY", "MISSED", "LEGACY_UNKNOWN"))
+                    TextButton(onClick = { onRetryReminder(task.id) }) { Text("Retry reminder") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 when (task.status) {
@@ -220,7 +238,7 @@ private fun TaskCard(
                         TextButton(onClick = { onTransition(task.id, TaskStatus.SKIPPED) }) { Text("Skip") }
                     }
                     TaskStatus.IN_PROGRESS -> {
-                        Button(onClick = { onSaveReport(task.id, report); onTransition(task.id, TaskStatus.COMPLETED) }) { Text("Done") }
+                        Button(onClick = { onComplete(task.id, report) }) { Text("Done") }
                         FilledTonalButton(onClick = { onTransition(task.id, TaskStatus.SNOOZED) }) { Text("Snooze 10m") }
                         TextButton(onClick = { onTransition(task.id, TaskStatus.SKIPPED) }) { Text("Skip") }
                     }
