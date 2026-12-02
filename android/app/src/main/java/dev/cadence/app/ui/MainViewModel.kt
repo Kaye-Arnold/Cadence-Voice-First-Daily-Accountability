@@ -66,6 +66,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     init {
         viewModelScope.launch {
+            try { repository.recoverAlarmsOnStart(System.currentTimeMillis()) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { error.value = "Could not recover reminders." }
             while (true) {
                 try { repository.recoverInterruptedClaims(System.currentTimeMillis()) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }

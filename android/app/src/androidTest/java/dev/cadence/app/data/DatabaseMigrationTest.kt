@@ -62,10 +62,8 @@ class DatabaseMigrationTest {
             val old = dao.getById("old")!!
             assertEquals("Existing task", old.title)
             assertEquals(1L, old.deliveredScheduledTime!!)
-            try {
-                dao.transitionIfCurrent("old", TaskStatus.PENDING, TaskStatus.COMPLETED, 1)
-                fail("Database accepted illegal transition")
-            } catch (_: SQLiteException) { }
+            assertEquals(0, dao.transitionIfCurrent("old", TaskStatus.PENDING, TaskStatus.COMPLETED, 1))
+            assertEquals("LEGACY_UNKNOWN", old.reminderState)
             assertEquals(1, dao.transitionIfCurrent("old", TaskStatus.PENDING, TaskStatus.IN_PROGRESS, 1))
             assertEquals(0, dao.claimDue("old", 1, 2))
             assertEquals(1, dao.transitionIfCurrent("old", TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED, 10))

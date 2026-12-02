@@ -3,6 +3,7 @@ package dev.cadence.app.data
 import android.content.Context
 import dev.cadence.app.domain.TaskStateMachine
 import dev.cadence.app.service.TaskScheduler
+import dev.cadence.app.receiver.AlarmBootReceiver
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalDate
@@ -24,7 +25,16 @@ class TaskRepository(context: Context, private val dao: TaskDao) {
         scheduler.reconcile(dao, id)
         return true
     }
-    suspend fun recoverInterruptedClaims(now: Long) = dao.recoverInterrupted(now - 2 * 60_000L, now)
+    suspend fun recoverInterruptedClaims(now: Long) = dao.recoverInterrupted(now - AlarmBootReceiver.CLAIM_LEASE_MS, now)
+    /** Recover alarms lost across force-stop, interrupted scheduling or app process death. */
+    suspend fun recoverAlarmsOnStart(now: Long) {
+        recoverInterruptedClaims(now)
+        dao.getAlarmEligibleTasks().forEach { task ->
+            if (task.scheduledTime < now - AlarmBootReceiver.MISSED_GRACE_MS) {
+                dao.markMissed(task.id, task.scheduledTime)
+            } else scheduler.reconcile(dao, task.id)
+        }
+    }
 
     suspend fun add(title: String, scheduledTime: Long) {
         val clean = title.trim().take(120)
