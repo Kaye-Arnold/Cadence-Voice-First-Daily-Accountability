@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.cadence.app.service.PromptOutcome
 import dev.cadence.app.service.ReminderDelivery
+import dev.cadence.app.service.ReminderDispatcher
+import dev.cadence.app.service.SpeechPolicy
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -25,7 +27,7 @@ class ReliabilityTest {
             dao.insert(TaskEntity(id = "task", title = "Task", scheduledTime = 100))
             var attempts = 0
             val unavailable = ReminderDelivery(db) { attempts++; PromptOutcome.UNAVAILABLE }
-            assertNull(unavailable.deliver("task", 100, 101))
+            assertEquals(PromptOutcome.UNAVAILABLE, unavailable.deliver("task", 100, 101)!!.notificationOutcome)
             assertEquals("UNAVAILABLE", dao.getById("task")!!.reminderState)
             assertNull(dao.getById("task")!!.deliveredScheduledTime)
             assertNull(unavailable.deliver("task", 100, 102))
@@ -38,9 +40,45 @@ class ReliabilityTest {
             assertNull(delivered.deliver("task", 100, 104))
             assertEquals(2, attempts)
             dao.insert(TaskEntity(id = "throws", title = "Throws", scheduledTime = 1))
-            assertNull(ReminderDelivery(db) { throw SecurityException("revoked") }.deliver("throws", 1, 2))
+            assertEquals(PromptOutcome.UNAVAILABLE, ReminderDelivery(db) { throw SecurityException("revoked") }.deliver("throws", 1, 2)!!.notificationOutcome)
             assertEquals("UNAVAILABLE", dao.getById("throws")!!.reminderState)
             assertNull(dao.getById("throws")!!.deliveredScheduledTime)
+        } finally { db.close() }
+    }
+
+    @Test fun notificationOutcomesDoNotSuppressTheSpeechPath() = runBlocking {
+        context.deleteDatabase(name)
+        val db = AppDatabase.build(context, name)
+        try {
+            val dao = db.taskDao()
+            for (outcome in PromptOutcome.entries) for (speechPermitted in listOf(false, true)) {
+                val id = "${outcome.name}-$speechPermitted"
+                dao.insert(TaskEntity(id = id, title = id, scheduledTime = 100))
+                var submitCalls = 0
+                var speechChecks = 0
+                var spoken = 0
+                val delivery = ReminderDelivery(db) { submitCalls++; outcome }
+                val dispatcher = ReminderDispatcher(delivery::deliver) {
+                    speechChecks++
+                    // The same gate used by TtsService, with a fake speech engine.
+                    if (SpeechPolicy.permitsSpeech(speechPermitted, true, true, true, true)) spoken++
+                }
+                assertNull(dispatcher.dispatch(id, 99, 101)) // stale alarm
+                assertEquals(0, speechChecks)
+                assertEquals(outcome, dispatcher.dispatch(id, 100, 101)!!.notificationOutcome)
+                assertEquals(1, speechChecks)
+                assertEquals(if (speechPermitted) 1 else 0, spoken)
+                assertEquals(outcome.name, dao.getById(id)!!.reminderState)
+                if (outcome == PromptOutcome.UNAVAILABLE) {
+                    assertNull(dao.getById(id)!!.deliveredScheduledTime)
+                } else {
+                    assertEquals(100L, dao.getById(id)!!.deliveredScheduledTime!!)
+                }
+                assertNull(dispatcher.dispatch(id, 100, 102)) // duplicate must not speak
+                assertEquals(1, submitCalls)
+                assertEquals(1, speechChecks)
+                if (outcome == PromptOutcome.UNAVAILABLE) assertEquals(1, dao.retryReminder(id))
+            }
         } finally { db.close() }
     }
 

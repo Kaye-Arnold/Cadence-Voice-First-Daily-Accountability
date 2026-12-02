@@ -6,6 +6,7 @@ import android.content.Intent
 import dev.cadence.app.data.AppDatabase
 import dev.cadence.app.service.NotificationHelper
 import dev.cadence.app.service.ReminderDelivery
+import dev.cadence.app.service.ReminderDispatcher
 import dev.cadence.app.service.TaskScheduler
 import dev.cadence.app.service.TtsService
 import kotlinx.coroutines.CoroutineScope
@@ -24,10 +25,11 @@ class AlarmReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val db = AppDatabase.getInstance(app)
-                val task = ReminderDelivery(db) { NotificationHelper.postTaskPrompt(app, it) }
-                    .deliver(id, scheduled, System.currentTimeMillis()) ?: return@launch
-                // Speech is optional; successful notify() is not proof the user saw it.
-                withContext(Dispatchers.Main) { TtsService(app).announce(task) }
+                val delivery = ReminderDelivery(db) { NotificationHelper.postTaskPrompt(app, it) }
+                ReminderDispatcher(delivery::deliver) { task ->
+                    // TtsService independently checks user preference and audio/DND policy.
+                    withContext(Dispatchers.Main) { TtsService(app).announce(task) }
+                }.dispatch(id, scheduled, System.currentTimeMillis())
             } finally { pending.finish() }
         }
     }
