@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
@@ -33,6 +34,8 @@ import dev.cadence.app.ui.DashboardScreen
 import dev.cadence.app.ui.MainViewModel
 import dev.cadence.app.ui.OnboardingScreen
 import dev.cadence.app.ui.WrapUpScreen
+import dev.cadence.app.ui.TaskBrowserScreen
+import dev.cadence.app.ui.ReportHistoryScreen
 import dev.cadence.app.ui.theme.CadenceTheme
 import kotlinx.coroutines.launch
 
@@ -47,6 +50,11 @@ class MainActivity : ComponentActivity() {
                 val reflection by viewModel.reflection.collectAsStateWithLifecycle()
                 val error by viewModel.error.collectAsStateWithLifecycle()
                 var page by rememberSaveable { mutableStateOf("dashboard") }
+                var historyTaskId by rememberSaveable { mutableStateOf("") }
+                var historyTaskTitle by rememberSaveable { mutableStateOf("") }
+                var historyReturnPage by rememberSaveable { mutableStateOf("dashboard") }
+                val stateHolder = rememberSaveableStateHolder()
+                val draftState by viewModel.taskDraft.state.collectAsStateWithLifecycle()
                 var speechText by remember { mutableStateOf("") }
                 var speechTarget by remember { mutableStateOf("plan") }
                 var spokenEnabled by remember { mutableStateOf(viewModel.spokenRemindersEnabled) }
@@ -79,6 +87,7 @@ class MainActivity : ComponentActivity() {
                     Scaffold { insets ->
                         Column(Modifier.padding(insets)) {
                         if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
+                        stateHolder.SaveableStateProvider(page) {
                         when (page) {
                             "setup" -> OnboardingScreen(
                                 onNotifications = ::askForNotifications,
@@ -99,6 +108,29 @@ class MainActivity : ComponentActivity() {
                                     if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) runSpeech()
                                     else micPermission.launch(Manifest.permission.RECORD_AUDIO)
                                 }, onSave = { viewModel.saveReflection(it) }, onBack = { page = "dashboard" })
+                            "browse" -> {
+                                val active by viewModel.activeTasks.collectAsStateWithLifecycle()
+                                val history by viewModel.historyTasks.collectAsStateWithLifecycle()
+                                TaskBrowserScreen(active, history, speechText, speechTarget,
+                                    onSpeechTextConsumed = { speechText = "" },
+                                    onVoice = { target ->
+                                        speechTarget = target
+                                        if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) runSpeech()
+                                        else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                                    },
+                                    onTransition = { id, status -> viewModel.transition(id, status) },
+                                    onReschedule = { viewModel.rescheduleOneHour(it) },
+                                    onReopen = { viewModel.reopenTomorrow(it) },
+                                    onComplete = { id, text -> viewModel.completeWithReport(id, text) },
+                                    onRetryReminder = { viewModel.retryReminder(it) },
+                                    onHistory = { task -> historyTaskId = task.id; historyTaskTitle = task.title; historyReturnPage = page; page = "reports" },
+                                    onBack = { page = "dashboard" })
+                            }
+                            "reports" -> {
+                                val reportFlow = remember(historyTaskId) { viewModel.reportsFor(historyTaskId) }
+                                val reports by reportFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+                                ReportHistoryScreen(historyTaskTitle, reports, onBack = { page = historyReturnPage })
+                            }
                             else -> DashboardScreen(
                                 tasks = tasks,
                                 speechText = speechText,
@@ -112,7 +144,13 @@ class MainActivity : ComponentActivity() {
                                         micPermission.launch(Manifest.permission.RECORD_AUDIO)
                                     }
                                 },
-                                onAddTask = { title, time -> viewModel.addTask(title, time) },
+                                draftState = draftState,
+                                onDraftTitle = viewModel.taskDraft::updateTitle,
+                                onDraftTime = viewModel.taskDraft::updateTime,
+                                onSaveDraft = viewModel.taskDraft::submit,
+                                onRetryDraftLoad = viewModel.taskDraft::retryLoad,
+                                onBrowse = { page = "browse" },
+                                onHistory = { task -> historyTaskId = task.id; historyTaskTitle = task.title; historyReturnPage = page; page = "reports" },
                                 onComplete = { id, text -> viewModel.completeWithReport(id, text) },
                                 onRetryReminder = { id -> viewModel.retryReminder(id) },
                                 onTransition = { id, status -> viewModel.transition(id, status) },
@@ -122,6 +160,7 @@ class MainActivity : ComponentActivity() {
                                 onSetup = { page = "setup" },
                                 onWrapUp = { page = "wrap" }
                             )
+                        }
                         }
                         }
                     }

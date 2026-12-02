@@ -9,10 +9,13 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-class TaskRepository(context: Context, private val dao: TaskDao) {
+class TaskRepository(context: Context, private val dao: TaskDao) : TaskDraftStore {
     private val scheduler = TaskScheduler(context.applicationContext)
     fun observeDay(day: LocalDate, zone: ZoneId): Flow<List<TaskEntity>> = dao.observeForDay(
         day.atStartOfDay(zone).toInstant().toEpochMilli(), day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
+    fun observeActive() = dao.observeActive()
+    fun observeHistory() = dao.observeHistory()
+    fun observeReports(id: String) = dao.observeReports(id)
     fun observeReflection(day: LocalDate) = dao.observeReflection(day.toString())
     suspend fun saveReflection(day: LocalDate, text: String) = dao.saveReflection(DailyReflection(day.toString(), text.trim()))
     suspend fun completeWithReport(id: String, report: String): Boolean {
@@ -36,13 +39,24 @@ class TaskRepository(context: Context, private val dao: TaskDao) {
         }
     }
 
-    suspend fun add(title: String, scheduledTime: Long) {
-        val clean = title.trim().take(120)
+    override suspend fun loadDraft(): TaskDraft? = dao.getDraft()
+    override suspend fun saveDraft(draft: TaskDraft) = dao.saveDraft(draft)
+    /** Task insert and draft removal commit together. Scheduling is a separate best-effort step. */
+    override suspend fun createFromDraft(draft: TaskDraft): String? {
+        val clean = draft.title.trim().take(120)
         require(clean.isNotEmpty()) { "Task title cannot be empty." }
-        require(scheduledTime > System.currentTimeMillis()) { "Choose a time in the future." }
-        val task = TaskEntity(title = clean, scheduledTime = scheduledTime)
-        dao.insert(task)
-        scheduler.reconcile(dao, task.id)
+        require(draft.scheduledTime > System.currentTimeMillis()) { "Choose a time in the future." }
+        val task = TaskEntity(title = clean, scheduledTime = draft.scheduledTime)
+        dao.createFromDraft(draft, task)
+        return try {
+            if (scheduler.reconcile(dao, task.id) == null)
+                "Task saved, but its reminder could not be scheduled. Open the app again to retry recovery."
+            else null
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            "Task saved, but its reminder could not be scheduled. Open the app again to retry recovery."
+        }
     }
     suspend fun transition(id: String, target: TaskStatus, customTime: Long? = null): Boolean {
         if (target == TaskStatus.COMPLETED) return false // Completion must include its report.

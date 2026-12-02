@@ -48,6 +48,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }.distinctUntilChanged()
     val tasks = day.flatMapLatest { repository.observeDay(it.date, it.zone) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val activeTasks = repository.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val historyTasks = repository.observeHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun reportsFor(id: String) = repository.observeReports(id)
+    val taskDraft = TaskDraftController(viewModelScope, repository)
     val reflection = day.flatMapLatest { repository.observeReflection(it.date) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val error = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
@@ -56,7 +60,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun runAction(block: suspend () -> Unit) = viewModelScope.launch {
         try { error.value = null; block() } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; error.value = e.message ?: "Could not save. Please try again." }
     }
-    fun addTask(title: String, time: Long) = runAction { repository.add(title, time) }
     fun transition(id: String, status: TaskStatus) = runAction { if (!repository.transition(id, status)) error.value = "Task changed. Please try again." }
     fun completeWithReport(id: String, text: String) = runAction {
         if (!repository.completeWithReport(id, text)) error.value = "Task changed. Your report was not saved; please try again."
