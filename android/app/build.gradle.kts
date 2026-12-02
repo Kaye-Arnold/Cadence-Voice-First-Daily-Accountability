@@ -41,7 +41,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // Never silently sign a production-ID build with the debug key.
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -76,4 +77,14 @@ dependencies {
     androidTestImplementation("androidx.test:core-ktx:1.6.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+}
+
+// Fail closed before packaging if a release build is requested without all signing inputs.
+// Debug builds, unit tests and lint remain independent of release credentials.
+tasks.configureEach {
+    if (name == "preReleaseBuild") {
+        doFirst {
+            check(hasReleaseSigning) { "Release signing is not configured; refusing to build a release APK." }
+        }
+    }
 }
