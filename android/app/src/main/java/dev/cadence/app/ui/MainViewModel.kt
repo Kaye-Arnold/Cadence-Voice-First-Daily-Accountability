@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.cadence.app.data.AppDatabase
+import dev.cadence.app.data.TaskEntity
 import dev.cadence.app.data.TaskRepository
 import dev.cadence.app.data.TaskStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -48,8 +50,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }.distinctUntilChanged()
     val tasks = day.flatMapLatest { repository.observeDay(it.date, it.zone) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val activeTasks = repository.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val historyTasks = repository.observeHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val activeTasks = repository.observeActive().map<List<TaskEntity>, List<TaskEntity>?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val historyTasks = repository.observeHistory().map<List<TaskEntity>, List<TaskEntity>?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     fun reportsFor(id: String) = repository.observeReports(id)
     val taskDraft = TaskDraftController(viewModelScope, repository)
     val reflection = day.flatMapLatest { repository.observeReflection(it.date) }

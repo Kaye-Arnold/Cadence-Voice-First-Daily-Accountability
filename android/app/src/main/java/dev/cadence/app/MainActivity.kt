@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
+import dev.cadence.app.data.TaskReport
 import dev.cadence.app.service.SpeechService
 import dev.cadence.app.service.DeviceSettingsHelper
 import dev.cadence.app.ui.DashboardScreen
@@ -55,6 +56,11 @@ class MainActivity : ComponentActivity() {
                 var historyReturnPage by rememberSaveable { mutableStateOf("dashboard") }
                 val stateHolder = rememberSaveableStateHolder()
                 val draftState by viewModel.taskDraft.state.collectAsStateWithLifecycle()
+                // Shared across Today and browser cards so navigation cannot discard an open report editor.
+                var reportDrafts by rememberSaveable { mutableStateOf(hashMapOf<String, String>()) }
+                val updateReport: (String, String) -> Unit = { id, text ->
+                    reportDrafts = HashMap(reportDrafts).apply { put(id, text) }
+                }
                 var speechText by remember { mutableStateOf("") }
                 var speechTarget by remember { mutableStateOf("plan") }
                 var spokenEnabled by remember { mutableStateOf(viewModel.spokenRemindersEnabled) }
@@ -124,11 +130,12 @@ class MainActivity : ComponentActivity() {
                                     onComplete = { id, text -> viewModel.completeWithReport(id, text) },
                                     onRetryReminder = { viewModel.retryReminder(it) },
                                     onHistory = { task -> historyTaskId = task.id; historyTaskTitle = task.title; historyReturnPage = page; page = "reports" },
+                                    reportDrafts = reportDrafts, onReportDraftChange = updateReport,
                                     onBack = { page = "dashboard" })
                             }
                             "reports" -> {
                                 val reportFlow = remember(historyTaskId) { viewModel.reportsFor(historyTaskId) }
-                                val reports by reportFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+                                val reports by reportFlow.collectAsStateWithLifecycle(initialValue = null as List<TaskReport>?)
                                 ReportHistoryScreen(historyTaskTitle, reports, onBack = { page = historyReturnPage })
                             }
                             else -> DashboardScreen(
@@ -151,6 +158,8 @@ class MainActivity : ComponentActivity() {
                                 onRetryDraftLoad = viewModel.taskDraft::retryLoad,
                                 onBrowse = { page = "browse" },
                                 onHistory = { task -> historyTaskId = task.id; historyTaskTitle = task.title; historyReturnPage = page; page = "reports" },
+                                reportDrafts = reportDrafts,
+                                onReportDraftChange = updateReport,
                                 onComplete = { id, text -> viewModel.completeWithReport(id, text) },
                                 onRetryReminder = { id -> viewModel.retryReminder(id) },
                                 onTransition = { id, status -> viewModel.transition(id, status) },

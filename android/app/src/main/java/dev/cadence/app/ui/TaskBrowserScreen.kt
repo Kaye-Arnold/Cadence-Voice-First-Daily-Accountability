@@ -33,11 +33,12 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun TaskBrowserScreen(
-    active: List<TaskEntity>, history: List<TaskEntity>, speechText: String, speechTarget: String,
+    active: List<TaskEntity>?, history: List<TaskEntity>?, speechText: String, speechTarget: String,
     onSpeechTextConsumed: () -> Unit, onVoice: (String) -> Unit,
     onTransition: (String, TaskStatus) -> Unit, onReschedule: (String) -> Unit,
     onReopen: (String) -> Unit, onComplete: (String, String) -> Unit,
-    onRetryReminder: (String) -> Unit, onHistory: (TaskEntity) -> Unit, onBack: () -> Unit
+    onRetryReminder: (String) -> Unit, onHistory: (TaskEntity) -> Unit,
+    reportDrafts: Map<String, String>, onReportDraftChange: (String, String) -> Unit, onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable { mutableStateOf("Upcoming") }
@@ -45,8 +46,8 @@ fun TaskBrowserScreen(
         while (true) { delay(30_000); value = System.currentTimeMillis() }
     }
     val shown = when (tab) {
-        "Upcoming" -> TaskVisibility.upcoming(active, now)
-        "Overdue" -> TaskVisibility.overdue(active, now)
+        "Upcoming" -> active?.let { TaskVisibility.upcoming(it, now) }
+        "Overdue" -> active?.let { TaskVisibility.overdue(it, now) }
         else -> history
     }
     LazyColumn(
@@ -70,17 +71,18 @@ fun TaskBrowserScreen(
                 }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (shown.isEmpty()) item { Text("Nothing here yet.", modifier = Modifier.padding(vertical = 16.dp)) }
-        items(shown, key = { it.id }) { task ->
+        if (shown == null) item { Text("Loading tasks…", modifier = Modifier.padding(vertical = 16.dp)) }
+        else if (shown.isEmpty()) item { Text("Nothing here yet.", modifier = Modifier.padding(vertical = 16.dp)) }
+        items(shown.orEmpty(), key = { it.id }) { task ->
             TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget,
-                onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory)
+                onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange)
         }
         item { Text("Times are shown in your current time zone.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 16.dp)) }
     }
 }
 
 @Composable
-fun ReportHistoryScreen(title: String, reports: List<TaskReport>, onBack: () -> Unit) {
+fun ReportHistoryScreen(title: String, reports: List<TaskReport>?, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val formatter = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a")
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -91,8 +93,9 @@ fun ReportHistoryScreen(title: String, reports: List<TaskReport>, onBack: () -> 
             Text("Newest first. Older migrated reports may show the task creation time rather than completion time.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (reports.isEmpty()) item { Text("No saved reports for this task yet.") }
-        items(reports, key = { it.id }) { report ->
+        if (reports == null) item { Text("Loading reports…") }
+        else if (reports.isEmpty()) item { Text("No saved reports for this task yet.") }
+        items(reports.orEmpty(), key = { it.id }) { report ->
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(formatter.format(Instant.ofEpochMilli(report.createdAt).atZone(ZoneId.systemDefault())),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

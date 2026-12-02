@@ -22,12 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import android.app.DatePickerDialog
@@ -59,6 +54,8 @@ fun DashboardScreen(
     onRetryDraftLoad: () -> Unit,
     onBrowse: () -> Unit,
     onHistory: (TaskEntity) -> Unit,
+    reportDrafts: Map<String, String>,
+    onReportDraftChange: (String, String) -> Unit,
     onComplete: (String, String) -> Unit,
     onRetryReminder: (String) -> Unit,
     onTransition: (String, TaskStatus) -> Unit,
@@ -163,7 +160,7 @@ fun DashboardScreen(
         } else {
             tasks.forEach { task ->
                 key(task.id) {
-                    TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory)
+                    TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange)
                 }
             }
         }
@@ -199,12 +196,14 @@ internal fun TaskCard(
     onVoice: (String) -> Unit,
     onComplete: (String, String) -> Unit,
     onRetryReminder: (String) -> Unit,
-    onHistory: (TaskEntity) -> Unit
+    onHistory: (TaskEntity) -> Unit,
+    reportDrafts: Map<String, String>,
+    onReportDraftChange: (String, String) -> Unit
 ) {
-    var report by rememberSaveable(task.id) { mutableStateOf(task.reportText.orEmpty()) }
+    val report = reportDrafts[task.id] ?: task.reportText.orEmpty()
     androidx.compose.runtime.LaunchedEffect(speechText, speechTarget) {
         if (speechText.isNotBlank() && speechTarget == "report:${task.id}") {
-            report = speechText; onSpeechTextConsumed()
+            onReportDraftChange(task.id, speechText); onSpeechTextConsumed()
         }
     }
     val time = DateTimeFormatter.ofPattern("EEE, d MMM yyyy · h:mm a").format(Instant.ofEpochMilli(task.scheduledTime).atZone(ZoneId.systemDefault()))
@@ -218,7 +217,7 @@ internal fun TaskCard(
                 Text(task.status.name.replace('_', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
             if (task.status == TaskStatus.IN_PROGRESS) {
-                OutlinedTextField(value = report, onValueChange = { report = it }, label = { Text("How did it go?") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = report, onValueChange = { onReportDraftChange(task.id, it) }, label = { Text("How did it go?") }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onVoice("report:${task.id}") }) { Text("Speak report") }
                 }
