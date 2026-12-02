@@ -36,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS task_draft (id INTEGER NOT NULL PRIMARY KEY, title TEXT NOT NULL, scheduledTime INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_task_reports_taskId_createdAt ON task_reports (taskId, createdAt)")
             }
         }
         private fun installTriggers(db: SupportSQLiteDatabase) {

@@ -1,6 +1,7 @@
 package dev.cadence.app.data
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
 import java.util.UUID
@@ -21,7 +22,7 @@ data class TaskEntity(
 )
 
 /** Immutable completion history; a reopened task does not overwrite prior reports. */
-@Entity(tableName = "task_reports")
+@Entity(tableName = "task_reports", indices = [Index(value = ["taskId", "createdAt"])])
 data class TaskReport(@PrimaryKey(autoGenerate = true) val id: Long = 0, val taskId: String,
                       val reportText: String, val createdAt: Long)
 
