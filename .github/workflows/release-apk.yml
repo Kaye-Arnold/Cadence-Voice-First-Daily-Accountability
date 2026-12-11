@@ -13,8 +13,6 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     defaults:
       run:
         working-directory: android
@@ -27,7 +25,12 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v4
+      - name: Install Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Test release validation scripts
+        working-directory: .
+        run: python3 -m unittest discover -s scripts/tests -v
       - name: Test and lint
         run: ./gradlew testDebugUnitTest lintDebug
       - name: Build debug artifact for non-tag runs
@@ -35,6 +38,7 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Validate release version and signing secrets
         if: github.ref_type == 'tag'
+        working-directory: .
         env:
           TAG: ${{ github.ref_name }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -46,24 +50,7 @@ jobs:
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then echo "::error::Missing release signing secret $name"; exit 1; fi
           done
-          python3 - <<'PY'
-          import os, re, subprocess
-          tag = os.environ['TAG']
-          def code(t):
-              m = re.fullmatch(r'v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', t)
-              if not m: return None
-              major, minor, patch = map(int, m.groups())
-              if major > 2099 or minor > 999 or patch > 999: return None
-              return major * 1_000_000 + minor * 1_000 + patch
-          value = code(tag)
-          if value is None or value <= 1:
-              raise SystemExit('Tag must be vMAJOR.MINOR.PATCH with major <= 2099, minor/patch <= 999 and versionCode > 1')
-          tags = subprocess.check_output(['git', 'tag', '--list'], text=True).splitlines()
-          if any((code(t) or 0) >= value for t in tags if t != tag):
-              raise SystemExit('A different tag already has an equal or higher versionCode')
-          with open(os.environ['GITHUB_ENV'], 'a') as env:
-              env.write(f'CADENCE_VERSION_CODE={value}\nCADENCE_VERSION_NAME={tag[1:]}\n')
-          PY
+          python3 scripts/release_version.py "$TAG" >> "$GITHUB_ENV"
       - name: Build signed release and checksum
         if: github.ref_type == 'tag'
         env:
@@ -87,12 +74,23 @@ jobs:
             android/cadence-android-latest.apk
             android/cadence-android-latest.apk.sha256
           if-no-files-found: error
-      - name: Publish release
-        if: github.ref_type == 'tag'
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [android, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cadence-android-release
+      - name: Check and publish release assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" cadence-android-latest.apk cadence-android-latest.apk.sha256 --title "Cadence $TAG" --generate-notes
+        run: |
+          sha256sum --check cadence-android-latest.apk.sha256
+          gh release create "$TAG" cadence-android-latest.apk cadence-android-latest.apk.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag --title "Cadence $TAG" --generate-notes
   web:
     runs-on: ubuntu-latest
     permissions:
@@ -109,5 +107,6 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run test:release
       - run: npm run build
       - run: npm run typecheck

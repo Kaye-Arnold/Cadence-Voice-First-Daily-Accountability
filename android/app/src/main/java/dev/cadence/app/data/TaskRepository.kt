@@ -2,15 +2,33 @@ package dev.cadence.app.data
 
 import android.content.Context
 import dev.cadence.app.domain.TaskStateMachine
-import dev.cadence.app.service.TaskScheduler
 import dev.cadence.app.receiver.AlarmBootReceiver
+import dev.cadence.app.service.NotificationHelper
+import dev.cadence.app.service.TaskScheduler
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
 class TaskRepository(context: Context, private val dao: TaskDao) : TaskDraftStore {
-    private val scheduler = TaskScheduler(context.applicationContext)
+    private val appContext = context.applicationContext
+    private val scheduler = TaskScheduler(appContext)
+
+    /**
+     * Deletes the task and its report history in one Room transaction, then cancels its alarm and
+     * notification. Room is authoritative: an already-queued alarm cannot claim a deleted task.
+     * Returns a warning when Android-side cleanup failed after the delete committed.
+     */
+    suspend fun deleteTask(id: String): String? = withContext(NonCancellable) {
+        dao.deleteWithReports(id)
+        val alarm = runCatching { scheduler.reconcile(dao, id) }
+        val notification = runCatching { NotificationHelper.cancelTaskPrompt(appContext, id) }
+        if (alarm.isFailure || notification.isFailure) {
+            "Task deleted, but Android may not have cleared its reminder."
+        } else null
+    }
     fun observeDay(day: LocalDate, zone: ZoneId): Flow<List<TaskEntity>> = dao.observeForDay(
         day.atStartOfDay(zone).toInstant().toEpochMilli(), day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
     fun observeActive() = dao.observeActive()

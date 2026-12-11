@@ -61,6 +61,11 @@ class MainActivity : ComponentActivity() {
                 val updateReport: (String, String) -> Unit = { id, text ->
                     reportDrafts = HashMap(reportDrafts).apply { put(id, text) }
                 }
+                val deleteTask: (String) -> Unit = { id ->
+                    viewModel.deleteTask(id) {
+                        reportDrafts = HashMap(reportDrafts).apply { remove(id) }
+                    }
+                }
                 var speechText by remember { mutableStateOf("") }
                 var speechTarget by remember { mutableStateOf("plan") }
                 var spokenEnabled by remember { mutableStateOf(viewModel.spokenRemindersEnabled) }
@@ -131,7 +136,7 @@ class MainActivity : ComponentActivity() {
                                     onRetryReminder = { viewModel.retryReminder(it) },
                                     onHistory = { task -> historyTaskId = task.id; historyTaskTitle = task.title; historyReturnPage = page; page = "reports" },
                                     reportDrafts = reportDrafts, onReportDraftChange = updateReport,
-                                    onBack = { page = "dashboard" })
+                                    onDelete = deleteTask, onBack = { page = "dashboard" })
                             }
                             "reports" -> {
                                 val reportFlow = remember(historyTaskId) { viewModel.reportsFor(historyTaskId) }
@@ -162,6 +167,7 @@ class MainActivity : ComponentActivity() {
                                 onReportDraftChange = updateReport,
                                 onComplete = { id, text -> viewModel.completeWithReport(id, text) },
                                 onRetryReminder = { id -> viewModel.retryReminder(id) },
+                                onDelete = deleteTask,
                                 onTransition = { id, status -> viewModel.transition(id, status) },
                                 onReschedule = { id -> viewModel.rescheduleOneHour(id) },
                                 onRescheduleTenMinutes = { id -> viewModel.rescheduleTenMinutes(id) },

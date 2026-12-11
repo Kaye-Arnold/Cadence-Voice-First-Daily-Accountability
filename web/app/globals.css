@@ -83,10 +83,7 @@ h1, h2, h3, p { margin-top: 0; }
 .phone-task__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--md-primary); }
 .phone-task strong { display: block; font-size: .7rem; }
 .phone-task small { color: var(--md-on-surface-variant); font-size: .59rem; }
-.phone-check { margin-left: auto; color: var(--md-primary); font-size: 1.2rem; }
-.phone-progress { height: 5px; margin: 18px 5px 24px; border-radius: 8px; background: #d5d8e4; overflow: hidden; }
-.phone-progress span { display: block; width: 62%; height: 100%; background: var(--md-primary); }
-.phone-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center; }
+.phone-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 18px; text-align: center; }
 .phone-actions span { padding: 8px 2px; border-radius: 9px; color: var(--md-primary); background: var(--md-primary-container); font-size: .48rem; font-weight: 900; }
 .phone-mic { margin-top: 50px; padding: 13px; border-radius: 999px; color: white; background: var(--md-primary); text-align: center; font-size: .56rem; font-weight: 800; letter-spacing: .08em; }
 .phone-mic span { margin-right: 7px; font-size: .75rem; }

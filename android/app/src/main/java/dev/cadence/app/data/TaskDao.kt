@@ -82,4 +82,14 @@ interface TaskDao {
     fun observeReflection(day: String): Flow<DailyReflection?>
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM task_reports WHERE taskId = :id")
+    suspend fun deleteReports(id: String)
+
+    /** Removes a task and its report history atomically; a failure leaves both intact. */
+    @Transaction
+    suspend fun deleteWithReports(id: String) {
+        deleteById(id)
+        deleteReports(id)
+    }
 }

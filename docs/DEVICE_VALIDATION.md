@@ -98,3 +98,9 @@ These checks are **pending until performed** on real hardware and a clean CI bui
 - Type a task and time, navigate away and back, then restart the app after the draft has persisted. Confirm both fields return. Test invalid input and an injected database failure: the draft must remain; a successful creation must not leave a duplicate draft or duplicate task.
 - Simulate failure after task insertion but during alarm scheduling: the UI must say the task was saved and avoid encouraging a duplicate submission. Verify alarm recovery on the next app start.
 - Run `connectedDebugAndroidTest` for the v3→v4 migration, transactional draft creation, history queries and earlier M1/M2 regression tests. This section is a test plan, not evidence of execution.
+
+## v1.0.0 task and reminder regression checks (not yet run)
+
+- Set a future custom date and time with both the device's 12-hour and 24-hour settings. Cancel either picker and check that the old time remains. Try a past time and confirm the draft is retained without creating a task.
+- With two tasks, make the earlier one in progress and leave the second pending. Check that the hero still names the earlier task and the quick check-in does not offer actions for a different task. When the hero names a pending task, check that all three check-in actions target it.
+- Schedule two near-future tasks. Dismiss one task's Delete confirmation and verify its data and alarm remain. Confirm deletion before its reminder is due, leave the other task as a control, and check that only the control alerts. Repeat for a task with a posted notification and for a task with saved reports. The deleted task must stay absent from Today and the browser after restart; its notification must be removed and no future alarm should be restored after reboot. Already-started speech is not retractable.

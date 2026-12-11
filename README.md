@@ -35,7 +35,7 @@ On TECNO/HiOS, enable notifications and Alarms & reminders; exempt Cadence from 
 
 ## Release signing
 
-CI runs Android unit tests and lint, and web lint/build/typecheck on PRs and main. Non-tag runs build a debug APK only. A tag matching `vMAJOR.MINOR.PATCH` builds a release **only if all** `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` secrets are present and valid; missing or invalid signing fails the tag job. The workflow publishes `cadence-android-latest.apk` and `cadence-android-latest.apk.sha256` to GitHub Releases. Keep and back up the same private signing key for every update; do not commit it. Local `assembleRelease` without signing inputs fails instead of falling back to a debug key. Follow [the release verification checklist](docs/RELEASE_VERIFICATION.md); neither a passing unit test nor a checksum alone verifies an actual signed upgrade or website download.
+CI runs Android unit tests and lint, Python release-verification tests, and web lint/build/typecheck and release-metadata tests on PRs and main. Tagged publishing waits for both build jobs to pass. Non-tag runs build a debug APK only. A tag matching `vMAJOR.MINOR.PATCH` builds a release **only if all** `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` secrets are present and valid; missing or invalid signing fails the tag job. The workflow publishes `cadence-android-latest.apk` and `cadence-android-latest.apk.sha256` to GitHub Releases. Keep and back up the same private signing key for every update; do not commit it. Local `assembleRelease` without signing inputs fails instead of falling back to a debug key. Follow [the release verification checklist](docs/RELEASE_VERIFICATION.md); neither a passing unit test nor a checksum alone verifies an actual signed upgrade or website download.
 
 Public tag version code is `major * 1_000_000 + minor * 1_000 + patch` (major ≤ 2099, minor/patch ≤ 999). CI rejects a tag that is not strictly newer than other semantic tags in the checkout. The local default is version code `1000000` / `1.0.0`. Coordinate release tagging to avoid simultaneous release races and confirm the version code exceeds any previously distributed `dev.cadence.app` version. Debug artifacts are not public releases and are not interchangeable with production signing.
 
@@ -56,6 +56,7 @@ npm ci
 npm run lint
 npm run build
 npm run typecheck
+npm run test:release
 npm run dev
 ```
 
@@ -72,3 +73,7 @@ The Done action writes the completion status, latest report, and report-history 
 The task browser separates active tasks scheduled after the current time (Upcoming) from active tasks at or before it (Overdue). It refreshes while open; dates are shown in the current device time zone. History includes completed and skipped tasks as well as reopened tasks with saved reports. Report history shows every stored completion, newest first. Legacy reports copied during the v2→v3 migration may show the task's creation time instead of the unknown completion time; older completed tasks may have no report.
 
 The creation editor keeps one local draft in Room. Edits are queued for local persistence; wait for a save to finish before closing the app, since a sudden process kill or storage failure can interrupt a pending edit. Task insertion and clearing that exact draft happen in one transaction. A failed validation or database save leaves the draft in the editor; a failed draft write is reported rather than claimed as durable. If a task is saved but alarm scheduling fails, the editor is cleared to avoid duplicating the task, and a warning is shown. No cloud backup is provided.
+
+### Task deletion and alarm cleanup
+
+**Delete task** on a task card asks for confirmation, then permanently removes the task and its saved report history in one Room transaction. Cadence then asks Android to cancel the alarm and clear the notification. A stale alarm cannot claim a deleted task, but a prompt already seen or speech already started cannot be undone. Daily reflections are kept.

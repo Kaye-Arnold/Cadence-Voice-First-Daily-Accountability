@@ -1,5 +1,7 @@
 package dev.cadence.app.ui
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -22,23 +26,25 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
-import java.util.Calendar
-import java.text.DateFormat
-import java.util.Date
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cadence.app.data.TaskEntity
 import dev.cadence.app.data.TaskStatus
 import dev.cadence.app.domain.BriefingGenerator
+import java.text.DateFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Calendar
+import java.util.Date
 
 @Composable
 fun DashboardScreen(
@@ -58,6 +64,7 @@ fun DashboardScreen(
     onReportDraftChange: (String, String) -> Unit,
     onComplete: (String, String) -> Unit,
     onRetryReminder: (String) -> Unit,
+    onDelete: (String) -> Unit,
     onTransition: (String, TaskStatus) -> Unit,
     onReschedule: (String) -> Unit,
     onRescheduleTenMinutes: (String) -> Unit,
@@ -76,6 +83,8 @@ fun DashboardScreen(
     }
     val active = tasks.count { it.status !in setOf(TaskStatus.COMPLETED, TaskStatus.SKIPPED) }
     val done = tasks.count { it.status == TaskStatus.COMPLETED }
+    // The hero and the check-in always describe the same task.
+    val nextTask = tasks.firstOrNull { it.status !in setOf(TaskStatus.COMPLETED, TaskStatus.SKIPPED) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -97,7 +106,7 @@ fun DashboardScreen(
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("YOUR NEXT MOVE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(
-                    tasks.firstOrNull { it.status !in setOf(TaskStatus.COMPLETED, TaskStatus.SKIPPED) }?.title ?: "Choose one meaningful thing.",
+                    nextTask?.title ?: "Choose one meaningful thing.",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -125,7 +134,8 @@ fun DashboardScreen(
                         cal.set(Calendar.HOUR_OF_DAY, hour); cal.set(Calendar.MINUTE, minute)
                         cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
                         onDraftTime(cal.timeInMillis)
-                    }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show()
+                    }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE),
+                        android.text.format.DateFormat.is24HourFormat(context)).show()
                 }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
             }) { Text("When: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(scheduled))}") }
             draftState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -139,11 +149,11 @@ fun DashboardScreen(
             Text("Voice uses the on-device recognizer when available. Text entry is always available.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        tasks.firstOrNull { it.status == TaskStatus.PENDING }?.let { task ->
+        nextTask?.takeIf { it.status == TaskStatus.PENDING }?.let { task ->
             CheckInCard(
                 task = task,
-                onReady = { onTransition(task.id, if (task.status == TaskStatus.PENDING) TaskStatus.IN_PROGRESS else TaskStatus.COMPLETED) },
-                onPause = { if (task.status == TaskStatus.PENDING) onRescheduleTenMinutes(task.id) else onTransition(task.id, TaskStatus.SNOOZED) },
+                onReady = { onTransition(task.id, TaskStatus.IN_PROGRESS) },
+                onPause = { onRescheduleTenMinutes(task.id) },
                 onSkip = { onTransition(task.id, TaskStatus.SKIPPED) }
             )
         }
@@ -160,7 +170,7 @@ fun DashboardScreen(
         } else {
             tasks.forEach { task ->
                 key(task.id) {
-                    TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange)
+                    TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget, onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange, onDelete)
                 }
             }
         }
@@ -173,11 +183,11 @@ fun DashboardScreen(
 private fun CheckInCard(task: TaskEntity, onReady: () -> Unit, onPause: () -> Unit, onSkip: () -> Unit) {
     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (task.status == TaskStatus.PENDING) "QUICK CHECK-IN" else "HOW IS IT GOING?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
-            Text(if (task.status == TaskStatus.PENDING) "Ready to begin ${task.title}?" else "Are you ready to close ${task.title}?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            Text("QUICK CHECK-IN", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            Text("Ready to begin ${task.title}?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onReady) { Text(if (task.status == TaskStatus.PENDING) "I'm ready" else "It's done") }
-                FilledTonalButton(onClick = onPause) { Text(if (task.status == TaskStatus.PENDING) "Need 10m" else "Pause 10m") }
+                Button(onClick = onReady) { Text("I'm ready") }
+                FilledTonalButton(onClick = onPause) { Text("Need 10m") }
                 TextButton(onClick = onSkip) { Text("Skip") }
             }
         }
@@ -198,8 +208,10 @@ internal fun TaskCard(
     onRetryReminder: (String) -> Unit,
     onHistory: (TaskEntity) -> Unit,
     reportDrafts: Map<String, String>,
-    onReportDraftChange: (String, String) -> Unit
+    onReportDraftChange: (String, String) -> Unit,
+    onDelete: (String) -> Unit
 ) {
+    var showDeleteConfirmation by rememberSaveable(task.id) { mutableStateOf(false) }
     val report = reportDrafts[task.id] ?: task.reportText.orEmpty()
     androidx.compose.runtime.LaunchedEffect(speechText, speechTarget) {
         if (speechText.isNotBlank() && speechTarget == "report:${task.id}") {
@@ -261,6 +273,24 @@ internal fun TaskCard(
                     }
                 }
             }
+            TextButton(
+                onClick = { showDeleteConfirmation = true },
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) { Text("Delete task") }
         }
+    }
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete this task?") },
+            text = { Text("\"${task.title}\" and its saved report history will be permanently deleted from this device. Its reminder will be cancelled.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { showDeleteConfirmation = false; onDelete(task.id) },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text("Keep task") } }
+        )
     }
 }

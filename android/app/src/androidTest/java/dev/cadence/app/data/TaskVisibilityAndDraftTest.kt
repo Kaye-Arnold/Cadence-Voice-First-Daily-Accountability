@@ -65,6 +65,36 @@ class TaskVisibilityAndDraftTest {
         } finally { db.close() }
     }
 
+    @Test fun deletionRemovesReportsAndRejectsAStaleReminder() = runBlocking {
+        val db = AppDatabase.build(context, name)
+        try {
+            val dao = db.taskDao()
+            val task = TaskEntity(title = "Delete me", scheduledTime = 100)
+            dao.insert(task)
+            assertEquals(1, dao.transitionIfCurrent(task.id, TaskStatus.PENDING, TaskStatus.IN_PROGRESS, 100))
+            assertEquals(1, dao.completeWithReport(task.id, "Saved report"))
+            assertEquals(1, dao.transitionIfCurrent(task.id, TaskStatus.COMPLETED, TaskStatus.PENDING, 200))
+            assertEquals(200L, dao.getById(task.id)!!.scheduledTime)
+            val other = TaskEntity(title = "Keep me", scheduledTime = 300)
+            dao.insert(other)
+
+            db.openHelper.writableDatabase.execSQL("CREATE TRIGGER fail_delete BEFORE DELETE ON task_reports BEGIN SELECT RAISE(ABORT, 'test failure'); END")
+            try {
+                dao.deleteWithReports(task.id)
+                fail("Expected report deletion to fail")
+            } catch (_: SQLiteException) { }
+            assertNotNull(dao.getById(task.id))
+            assertEquals(1, dao.getReports(task.id).size)
+            db.openHelper.writableDatabase.execSQL("DROP TRIGGER fail_delete")
+
+            assertNull(TaskRepository(context, dao).deleteTask(task.id))
+            assertNull(dao.getById(task.id))
+            assertTrue(dao.getReports(task.id).isEmpty())
+            assertEquals(0, dao.claimDue(task.id, 200, 201))
+            assertNotNull(dao.getById(other.id))
+        } finally { db.close() }
+    }
+
     @Test fun migratesV3DataAndStartsWithNoCreationDraft() = runBlocking {
         context.deleteDatabase(name)
         context.openOrCreateDatabase(name, 0, null).use { db ->

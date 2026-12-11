@@ -20,6 +20,11 @@ enum class PromptOutcome { SUBMITTED, UNAVAILABLE }
 
 object NotificationHelper {
     const val CHANNEL_ID = "cadence_execution_prompts"
+
+    fun cancelTaskPrompt(context: Context, taskId: String) {
+        NotificationManagerCompat.from(context).cancel(taskId, 0)
+    }
+
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {

@@ -11,3 +11,7 @@ android/keystore.properties
 .DS_Store
 
 *.tsbuildinfo
+__pycache__/
+*repomix-output*
+.clineignore
+/cadence-monorepo/

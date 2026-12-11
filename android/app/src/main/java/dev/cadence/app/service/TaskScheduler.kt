@@ -29,7 +29,7 @@ class TaskScheduler(private val context: Context) {
             return null
         }
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return null
-        val pendingIntent = pendingIntent(task.id, task.scheduledTime)
+        val pendingIntent = pendingIntent(task.id, PendingIntent.FLAG_UPDATE_CURRENT, task.scheduledTime) ?: return null
         val triggerAt = maxOf(task.scheduledTime, System.currentTimeMillis() + 1_000L)
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
@@ -48,10 +48,13 @@ class TaskScheduler(private val context: Context) {
 
     fun cancel(taskId: String) {
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
-        manager.cancel(pendingIntent(taskId))
+        val existing = pendingIntent(taskId, PendingIntent.FLAG_NO_CREATE) ?: return
+        manager.cancel(existing)
+        existing.cancel()
     }
 
-    private fun pendingIntent(taskId: String, scheduledTime: Long? = null): PendingIntent {
+    /** With FLAG_NO_CREATE, returns null when no matching alarm intent exists. */
+    private fun pendingIntent(taskId: String, flags: Int, scheduledTime: Long? = null): PendingIntent? {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             action = ACTION_TASK_REMINDER
             data = Uri.parse("cadence://reminder/$taskId")
@@ -62,7 +65,7 @@ class TaskScheduler(private val context: Context) {
             context,
             0,
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            flags or PendingIntent.FLAG_IMMUTABLE
         )
     }
 

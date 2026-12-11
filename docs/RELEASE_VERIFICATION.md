@@ -4,7 +4,7 @@ This is a procedure, not evidence of a passed gate. Do not publish a tag, GitHub
 
 ## Local and automated checks (no tag or production key)
 
-- Run `python3 -m unittest discover -s scripts/tests -v` and `node --test web/tests/release.test.mjs`. The web tests use mock metadata; they do not prove the live site or a real download works.
+- From the repository root, run `python3 -m unittest discover -s scripts/tests -v` and `node --test web/tests/release.test.mjs` (or `npm run test:release` from `web`). CI runs both suites and waits for both the Android and web jobs before publishing. The web tests use mock metadata; they do not prove the live site or a real download works.
 - Run `cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug`, then `./gradlew connectedDebugAndroidTest` on an API 31+ Android emulator/device. The latter exercises Room migration and reliability tests, not real TECNO/HiOS behavior.
 - Without signing inputs, `./gradlew assembleRelease` should fail before packaging; debug signing must not be used for the release application ID. The debug package is `dev.cadence.app.debug`, separate from `dev.cadence.app`.
 - Derive and validate the proposed version without creating a tag: `python3 scripts/release_version.py vMAJOR.MINOR.PATCH`. Fetch all real tags first; compare the resulting version code with any distributed `dev.cadence.app` APK. The script cannot know what users actually installed. A proposed public version must be strictly greater than the previous one.

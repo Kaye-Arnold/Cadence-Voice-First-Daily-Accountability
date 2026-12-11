@@ -70,15 +70,13 @@ export default function HomePage() {
             <div className="phone-status"><span>9:41</span><span>••• ▰</span></div>
             <div className="phone-content">
               <span className="phone-kicker">YOUR NEXT MOVE</span>
-              <h2>Make space<br />to focus.</h2>
+              <h2>Read 10<br />pages.</h2>
               <div className="phone-task">
                 <span className="phone-task__dot" />
-                <div><strong>Read 10 pages</strong><small>Today · 10:30 AM</small></div>
-                <span className="phone-check">✓</span>
+                <div><strong>Quick check-in</strong><small>Ready to begin?</small></div>
               </div>
-              <div className="phone-progress"><span /></div>
-              <div className="phone-actions"><span>START</span><span>DONE</span><span>SNOOZE</span></div>
-              <div className="phone-mic"><span>●</span> PRESS TO SPEAK</div>
+              <div className="phone-actions"><span>I’M READY</span><span>NEED 10M</span><span>SKIP</span></div>
+              <div className="phone-mic"><span>●</span> SPEAK TO ADD A TASK</div>
             </div>
           </div>
           <div className="floating-note note-top"><span>✓</span> LOCAL BY DEFAULT</div>

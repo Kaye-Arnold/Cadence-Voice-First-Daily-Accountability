@@ -37,7 +37,7 @@ fun TaskBrowserScreen(
     onSpeechTextConsumed: () -> Unit, onVoice: (String) -> Unit,
     onTransition: (String, TaskStatus) -> Unit, onReschedule: (String) -> Unit,
     onReopen: (String) -> Unit, onComplete: (String, String) -> Unit,
-    onRetryReminder: (String) -> Unit, onHistory: (TaskEntity) -> Unit,
+    onRetryReminder: (String) -> Unit, onHistory: (TaskEntity) -> Unit, onDelete: (String) -> Unit,
     reportDrafts: Map<String, String>, onReportDraftChange: (String, String) -> Unit, onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
@@ -75,7 +75,7 @@ fun TaskBrowserScreen(
         else if (shown.isEmpty()) item { Text("Nothing here yet.", modifier = Modifier.padding(vertical = 16.dp)) }
         items(shown.orEmpty(), key = { it.id }) { task ->
             TaskCard(task, onTransition, onReschedule, onReopen, speechText, speechTarget,
-                onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange)
+                onSpeechTextConsumed, onVoice, onComplete, onRetryReminder, onHistory, reportDrafts, onReportDraftChange, onDelete)
         }
         item { Text("Times are shown in your current time zone.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 16.dp)) }
     }

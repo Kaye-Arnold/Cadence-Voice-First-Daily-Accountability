@@ -68,6 +68,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun completeWithReport(id: String, text: String) = runAction {
         if (!repository.completeWithReport(id, text)) error.value = "Task changed. Your report was not saved; please try again."
     }
+    fun deleteTask(id: String, onDeleted: () -> Unit) = runAction {
+        error.value = repository.deleteTask(id)
+        onDeleted()
+    }
     fun retryReminder(id: String) = runAction {
         if (!repository.retryReminder(id)) error.value = "Reminder changed. Please try again."
     }
