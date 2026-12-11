@@ -63,7 +63,7 @@ jobs:
           export KEYSTORE_PATH="$RUNNER_TEMP/cadence-release.jks"
           trap 'rm -f "$KEYSTORE_PATH"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-configuration-cache
           cp app/build/outputs/apk/release/app-release.apk cadence-android-latest.apk
           sha256sum cadence-android-latest.apk > cadence-android-latest.apk.sha256
       - uses: actions/upload-artifact@v4
