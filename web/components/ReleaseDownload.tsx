@@ -48,7 +48,7 @@ export function ReleaseDownload() {
     <h2 id="download-title">Get Cadence.</h2>
     {loading ? <p className="download-meta" role="status">Checking the latest release…</p> : state ? <>
       <div className="release-facts"><div><span>VERSION</span><strong>{state.release.tag_name}</strong></div><div><span>APK SIZE</span><strong>{state.apk.size.toLocaleString()} bytes</strong></div></div>
-      <a className="button button--primary button--full" href={state.apk.browser_download_url}>Download APK <span aria-hidden="true">↓</span></a>
+      <a className="button button--primary button--full" href={state.apk.browser_download_url}>Download latest APK <span aria-hidden="true">↓</span></a>
       <p className="checksum"><strong>SHA-256</strong><br />{state.sha ? <code>{state.sha}</code> : 'Checksum unavailable. Open the release page to check the checksum file.'}</p>
       <p className="download-meta">Compare the downloaded file’s SHA-256 with this release checksum. This page does not verify the file for you.</p>
       {!state.sha && <button className="retry-button" type="button" onClick={() => setAttempt(n => n + 1)}>Retry checksum</button>}
@@ -58,6 +58,19 @@ export function ReleaseDownload() {
       <button className="button button--primary button--full" type="button" onClick={() => setAttempt(n => n + 1)}>Retry</button>
       <a className="text-link" href={RELEASES} target="_blank" rel="noreferrer">Open GitHub releases ↗</a>
     </>}
+    <aside className="update-guidance" aria-label="How to update Cadence without uninstalling">
+      <div className="update-guidance__topline">
+        <span>ALREADY USING CADENCE?</span>
+        <span className="update-guidance__badge">NO UNINSTALL</span>
+      </div>
+      <h3>Update in place.</h3>
+      <p>Keep Cadence installed. Open the downloaded APK and confirm <strong>Update</strong>. Your saved tasks and reflections stay on this phone.</p>
+      <ol className="update-guidance__steps">
+        <li><span>01</span> Download</li>
+        <li><span>02</span> Open APK</li>
+        <li><span>03</span> Confirm update</li>
+      </ol>
+    </aside>
     <p className="download-footnote">Free · Local data · No account required</p>
   </section>;
 }

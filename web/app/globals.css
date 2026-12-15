@@ -155,6 +155,15 @@ h1, h2, h3, p { margin-top: 0; }
 .download-meta { margin: 14px 0 0; color: var(--md-on-surface-variant); font-size: .82rem; }
 .text-link { display: inline-block; margin-top: 9px; color: var(--md-primary); font-size: .85rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .download-footnote { margin: 22px 0 0; color: var(--md-outline); text-align: center; font-size: .73rem; }
+.update-guidance { margin-top: 20px; padding: 18px; border: 1px solid var(--md-outline-variant); border-left: 3px solid var(--md-primary); border-radius: 15px; background: var(--md-surface-container); }
+.update-guidance__topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--md-on-surface-variant); font-size: .62rem; font-weight: 900; letter-spacing: .11em; }
+.update-guidance__badge { padding: 5px 8px; border-radius: 999px; color: var(--md-primary); background: var(--md-surface-high); white-space: nowrap; }
+.update-guidance h3 { margin: 12px 0 5px; color: var(--md-on-surface); font-family: var(--font-display); font-size: 1.75rem; font-weight: 400; line-height: 1; }
+.update-guidance p { margin: 0; color: var(--md-on-surface-variant); font-size: .8rem; line-height: 1.6; }
+.update-guidance p strong { color: var(--md-on-surface); }
+.update-guidance__steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.update-guidance__steps li { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 999px; color: var(--md-on-surface-variant); background: var(--md-surface-high); font-size: .67rem; font-weight: 700; }
+.update-guidance__steps li span { color: var(--md-primary); font-size: .6rem; font-weight: 900; }
 
 .site-footer { min-height: 110px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .site-footer p { margin: 0; color: var(--md-on-surface-variant); font-size: .82rem; }
