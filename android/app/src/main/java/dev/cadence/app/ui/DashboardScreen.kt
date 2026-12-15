@@ -53,11 +53,7 @@ fun DashboardScreen(
     onSpeechTextConsumed: () -> Unit,
     speechTarget: String,
     onVoice: (String) -> Unit,
-    draftState: TaskDraftUiState,
     onDraftTitle: (String) -> Unit,
-    onDraftTime: (Long) -> Unit,
-    onSaveDraft: () -> Unit,
-    onRetryDraftLoad: () -> Unit,
     onBrowse: () -> Unit,
     onHistory: (TaskEntity) -> Unit,
     reportDrafts: Map<String, String>,
@@ -72,13 +68,11 @@ fun DashboardScreen(
     onSetup: () -> Unit,
     onWrapUp: () -> Unit
 ) {
-    val draft = draftState.draft.title
-    val scheduled = draftState.draft.scheduledTime
-    val context = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(speechText) {
         if (speechText.isNotBlank() && speechTarget == "plan") {
             onDraftTitle(speechText)
             onSpeechTextConsumed()
+            onBrowse()
         }
     }
     val active = tasks.count { it.status !in setOf(TaskStatus.COMPLETED, TaskStatus.SKIPPED) }
@@ -91,62 +85,25 @@ fun DashboardScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column {
-                Text("CADENCE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Make today count.", style = MaterialTheme.typography.headlineLarge)
-                Text(DateTimeFormatter.ofPattern("EEEE, d MMMM").format(Instant.now().atZone(ZoneId.systemDefault())), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text("$done / ${tasks.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("completed", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text(DateTimeFormatter.ofPattern("EEEE · d MMM").format(Instant.now().atZone(ZoneId.systemDefault())).uppercase(),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("ONE STEP AT A TIME", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(28.dp)) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("YOUR NEXT MOVE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(
-                    nextTask?.title ?: "Choose one meaningful thing.",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text("$active active ${if (active == 1) "task" else "tasks"} · progress without punishment", color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(BriefingGenerator.morning(tasks), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Add a task", style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(
-                value = draft,
-                onValueChange = onDraftTitle,
-                enabled = !draftState.loading && !draftState.saving,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text("What needs your attention?") },
-                placeholder = { Text("e.g. Review lecture notes") }
-            )
-            OutlinedButton(enabled = !draftState.loading && !draftState.saving, onClick = {
-                val cal = Calendar.getInstance().apply { timeInMillis = scheduled }
-                DatePickerDialog(context, { _, year, month, day ->
-                    cal.set(year, month, day)
-                    TimePickerDialog(context, { _, hour, minute ->
-                        cal.set(Calendar.HOUR_OF_DAY, hour); cal.set(Calendar.MINUTE, minute)
-                        cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
-                        onDraftTime(cal.timeInMillis)
-                    }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE),
-                        android.text.format.DateFormat.is24HourFormat(context)).show()
-                }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
-            }) { Text("When: ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(scheduled))}") }
-            draftState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (draftState.loading && draftState.message != null) TextButton(onClick = onRetryDraftLoad) { Text("Retry loading draft") }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = onSaveDraft, enabled = !draftState.loading && !draftState.saving && draft.isNotBlank()) {
-                    Text(if (draftState.saving) "Saving…" else "Add task")
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("YOUR NEXT MOVE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text("$done / ${tasks.size} DONE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                OutlinedButton(onClick = { onVoice("plan") }, enabled = !draftState.loading && !draftState.saving) { Text("● Speak") }
+                Text(
+                    nextTask?.title?.uppercase() ?: "CHOOSE ONE MEANINGFUL THING.",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text("$active active ${if (active == 1) "task" else "tasks"} · progress without punishment", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(BriefingGenerator.morning(tasks), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("Voice uses the on-device recognizer when available. Text entry is always available.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         nextTask?.takeIf { it.status == TaskStatus.PENDING }?.let { task ->
@@ -158,14 +115,26 @@ fun DashboardScreen(
             )
         }
 
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { onVoice("plan") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface
+                )
+            ) { Text("Speak to add a task") }
+            Text("On-device speech when available · falls back to text", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+
         OutlinedButton(onClick = onBrowse, modifier = Modifier.fillMaxWidth()) { Text("Upcoming, overdue & history") }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Today's rhythm", style = MaterialTheme.typography.titleLarge)
-            TextButton(onClick = onWrapUp) { Text("Wrap up") }
+            Text("LATER TODAY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onWrapUp) { Text("Reflect") }
         }
         if (tasks.isEmpty()) {
             Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(20.dp)) {
-                Text("Nothing scheduled yet. Add one task above; it stays on this device.", Modifier.padding(18.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Nothing scheduled yet. Plan one useful move in Loop; it stays on this device.", Modifier.padding(18.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             tasks.forEach { task ->
@@ -181,10 +150,10 @@ fun DashboardScreen(
 
 @Composable
 private fun CheckInCard(task: TaskEntity, onReady: () -> Unit, onPause: () -> Unit, onSkip: () -> Unit) {
-    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("QUICK CHECK-IN", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
-            Text("Ready to begin ${task.title}?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            Text("QUICK CHECK-IN", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text("Ready to begin ${task.title}?", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onReady) { Text("I'm ready") }
                 FilledTonalButton(onClick = onPause) { Text("Need 10m") }
