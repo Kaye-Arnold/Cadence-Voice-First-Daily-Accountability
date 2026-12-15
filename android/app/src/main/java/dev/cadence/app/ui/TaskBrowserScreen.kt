@@ -1,6 +1,8 @@
 package dev.cadence.app.ui
 
 import androidx.activity.compose.BackHandler
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,18 +12,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
 import dev.cadence.app.data.TaskEntity
 import dev.cadence.app.data.TaskReport
 import dev.cadence.app.data.TaskStatus
@@ -38,7 +49,9 @@ fun TaskBrowserScreen(
     onTransition: (String, TaskStatus) -> Unit, onReschedule: (String) -> Unit,
     onReopen: (String) -> Unit, onComplete: (String, String) -> Unit,
     onRetryReminder: (String) -> Unit, onHistory: (TaskEntity) -> Unit, onDelete: (String) -> Unit,
-    reportDrafts: Map<String, String>, onReportDraftChange: (String, String) -> Unit, onBack: () -> Unit
+    reportDrafts: Map<String, String>, onReportDraftChange: (String, String) -> Unit,
+    draftState: TaskDraftUiState, onDraftTitle: (String) -> Unit, onDraftTime: (Long) -> Unit,
+    onSaveDraft: () -> Unit, onRetryDraftLoad: () -> Unit, onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable { mutableStateOf("Upcoming") }
@@ -50,14 +63,69 @@ fun TaskBrowserScreen(
         "Overdue" -> active?.let { TaskVisibility.overdue(it, now) }
         else -> history
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(speechText, speechTarget) {
+        if (speechText.isNotBlank() && speechTarget == "plan") {
+            onDraftTitle(speechText)
+            onSpeechTextConsumed()
+        }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("DAILY LOOP · 05 STEPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("PLAN", "PROMPT", "ACT", "REPORT", "REFLECT").forEachIndexed { index, label ->
+                        val selected = index == 0
+                        androidx.compose.material3.Surface(
+                            modifier = Modifier.weight(1f),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp)
+                        ) {
+                            Text(label, modifier = Modifier.padding(vertical = 7.dp), style = MaterialTheme.typography.labelSmall,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+                        }
+                    }
+                }
+                Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("01 · PLAN", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text("Give one useful move a time.", style = MaterialTheme.typography.titleLarge)
+                        OutlinedTextField(
+                            value = draftState.draft.title,
+                            onValueChange = onDraftTitle,
+                            enabled = !draftState.loading && !draftState.saving,
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("What needs your attention?") },
+                            placeholder = { Text("A small, concrete action") }
+                        )
+                        OutlinedButton(enabled = !draftState.loading && !draftState.saving, onClick = {
+                            val cal = Calendar.getInstance().apply { timeInMillis = draftState.draft.scheduledTime }
+                            DatePickerDialog(context, { _, year, month, day ->
+                                cal.set(year, month, day)
+                                TimePickerDialog(context, { _, hour, minute ->
+                                    cal.set(Calendar.HOUR_OF_DAY, hour); cal.set(Calendar.MINUTE, minute)
+                                    cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+                                    onDraftTime(cal.timeInMillis)
+                                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), android.text.format.DateFormat.is24HourFormat(context)).show()
+                            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+                        }) { Text("When · ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(draftState.draft.scheduledTime))}") }
+                        draftState.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                        if (draftState.loading && draftState.message != null) TextButton(onClick = onRetryDraftLoad) { Text("Retry loading draft") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(onClick = onSaveDraft, enabled = !draftState.loading && !draftState.saving && draftState.draft.title.isNotBlank()) { Text(if (draftState.saving) "Saving…" else "Add task") }
+                            FilledTonalButton(onClick = { onVoice("plan") }, enabled = !draftState.loading && !draftState.saving) { Text("Speak") }
+                        }
+                        Text("Stored on this device. Voice is optional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 TextButton(onClick = onBack) { Text("← Today") }
-                Text("Your tasks", style = MaterialTheme.typography.headlineLarge)
+                Text("Your moves", style = MaterialTheme.typography.headlineLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Upcoming", "Overdue", "History").forEach { label ->
                         if (label == tab) Button(onClick = { tab = label }, modifier = Modifier.weight(1f)) { Text(label) }
