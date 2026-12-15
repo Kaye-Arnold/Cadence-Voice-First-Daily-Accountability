@@ -134,7 +134,7 @@ export default function HomePage() {
           <div className="download-copy">
             <span className="eyebrow">NO SUBSCRIPTION / NO SIGN-UP</span>
             <h2>START<br /><span>WITH TODAY.</span></h2>
-            <p>Install the Android app, schedule one meaningful task, and begin the loop. The download panel checks the project’s latest GitHub Release for the APK and its exact file size.</p>
+            <p>Install the Android app, schedule one meaningful task, and begin the loop. The download panel automatically displays the latest stable release, its notes, APK size, and checksum.</p>
             <p className="device-note">Target validation device: TECNO POP 7 · BF6 · Android 12 · HiOS V11.0.0</p>
           </div>
           <a className="button button--primary" href="#download">Go to download ↑</a>

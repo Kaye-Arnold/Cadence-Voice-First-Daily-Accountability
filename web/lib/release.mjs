@@ -12,8 +12,10 @@ function exactGitHubPath(value, path) {
 /** Validate metadata used by the website; this does not download or verify APK bytes. */
 export function selectRelease(data) {
   if (!data || !Array.isArray(data.assets) || typeof data.tag_name !== 'string' ||
-      !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(data.tag_name)) {
-    throw new Error('The release response was incomplete or has an invalid version.');
+      !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(data.tag_name) ||
+      data.draft === true || data.prerelease === true ||
+      (data.body != null && typeof data.body !== 'string')) {
+    throw new Error('The release response was incomplete or has an invalid latest release.');
   }
   const tag = data.tag_name;
   if (!exactGitHubPath(data.html_url, `${base}/tag/${tag}`)) throw new Error('The release metadata was invalid.');
