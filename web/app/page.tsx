@@ -4,8 +4,8 @@ import { ReleaseDownload } from '@/components/ReleaseDownload';
 const setupSteps = [
   {
     number: '01',
-    title: 'Install the APK',
-    copy: 'Download the APK from the latest GitHub Release. Open it on your TECNO POP 7 and allow your browser or file manager to install unknown apps when Android asks.',
+    title: 'Install or update Cadence',
+    copy: 'Download the APK from the latest GitHub Release and open it on your TECNO POP 7. Already using this Cadence app? Keep it installed and choose Update when Android offers it—your local tasks and reflections stay on the phone. Allow your browser or file manager to install apps when Android asks.',
   },
   {
     number: '02',
