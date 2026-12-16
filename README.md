@@ -7,6 +7,9 @@
 <br /><br />
 
 <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/actions/workflows/release-apk.yml"><img src="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/actions/workflows/release-apk.yml/badge.svg" alt="Android CI and APK release status" /></a>
+<a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest"><img src="https://img.shields.io/github/v/release/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability?color=465D91" alt="Latest GitHub Release" /></a>
+
+<br />
 
 <img src="https://img.shields.io/badge/Android-12%2B-2E6B4F?style=for-the-badge&logo=android&logoColor=white" alt="Android 12+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-465D91?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
@@ -17,7 +20,14 @@
 <h3>A calm daily planner you can talk to, that works without the internet.</h3>
 
 <p>
-  <a href="#see-it-in-action"><strong>See it in action</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk"><img src="https://img.shields.io/badge/Download_APK-v1.0.0_(2.2_MB)-465D91?style=for-the-badge&logo=android&logoColor=white" alt="Download Cadence APK v1.0.0" /></a>
+  &nbsp;
+  <a href="https://cadence-voice-assistant.vercel.app"><img src="https://img.shields.io/badge/Download_Portal-cadence--voice--assistant.vercel.app-10131B?style=for-the-badge&logo=vercel&logoColor=white" alt="Open Cadence Download Portal" /></a>
+</p>
+
+<p>
+  <a href="#get-cadence"><strong>Download</strong></a> &nbsp;·&nbsp;
+  <a href="#product-preview">Product preview</a> &nbsp;·&nbsp;
   <a href="#the-daily-loop">How it works</a> &nbsp;·&nbsp;
   <a href="#mobile-ui-preview">Screens</a> &nbsp;·&nbsp;
   <a href="#project-status">Status</a> &nbsp;·&nbsp;
@@ -26,10 +36,23 @@
 
 </div>
 
-## See It In Action
+## Get Cadence
+
+Install the signed **Android 12+** APK directly from [GitHub Releases](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest) or via the [download portal](https://cadence-voice-assistant.vercel.app) (which includes step-by-step Android/HiOS setup guidance):
+
+1. **Download:** [`cadence-android-latest.apk`](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk) (`v1.0.0`, 2.2 MB) · [SHA-256 checksum](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk.sha256)
+2. **Install:** Open the APK on your Android 12+ phone and allow installs from your browser or file manager if prompted.
+3. **Allow reminders:** In Cadence → **Setup**, grant Notifications and Alarms & reminders access (and exempt Cadence from battery restrictions on OEM skins like TECNO HiOS).
+
+> [!NOTE]
+> The `v1.0.0` APK is published for early testing and review, while final on-device hardware validation and release sign-off remain incomplete — see [Project Status](#project-status) before relying on Cadence for critical reminders.
+
+## Product Preview
 
 <div align="center">
-<img src="./docs/assets/app-tour.gif" alt="Animated tour of the Today, Plan, Reflect and Setup screen designs" width="760" />
+<img src="./docs/assets/app-tour.gif" alt="Animated interface design tour of the Today, Plan, Reflect and Setup HTML prototypes" width="760" />
+<br />
+<sub>Interface design tour rendered from Cadence's HTML prototypes (not live Android device captures).</sub>
 </div>
 
 ## Why Cadence
@@ -52,19 +75,6 @@ Most habit apps punish a missed day. Cadence is built on one idea: **consistency
 </div>
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
-
-## Brand Mnemonic
-
-<div align="center">
-  <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">
-    <img src="https://res.cloudinary.com/bjjgeohk/video/upload/w_640,h_360,c_fill,q_auto:eco,fl_animated,fl_awebp,e_loop/v1797394517/cadence_brand_mnemonic_djwol7.webp" alt="Cadence Brand Mnemonic (autoplaying 16:9 loop)" width="480" />
-  </a>
-  <p>
-    <sub>
-      Autoplaying silent loop (640×360 animated WebP) · <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">Watch full MP4 with sound ↗</a>
-    </sub>
-  </p>
-</div>
 
 ## Mobile UI Preview
 
@@ -158,19 +168,36 @@ Screen designs for all five core screens, rendered from the HTML prototypes (not
 </div>
 </details>
 
+<details>
+<summary><strong>Brand Mnemonic (Autoplaying 16:9 Loop)</strong></summary>
+<br />
+<div align="center">
+  <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">
+    <img src="https://res.cloudinary.com/bjjgeohk/video/upload/w_640,h_360,c_fill,q_auto:eco,fl_animated,fl_awebp,e_loop/v1797394517/cadence_brand_mnemonic_djwol7.webp" alt="Cadence Brand Mnemonic (autoplaying 16:9 loop)" width="480" />
+  </a>
+  <p>
+    <sub>
+      Autoplaying silent loop (640×360 animated WebP) · <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">Watch full MP4 with sound ↗</a>
+    </sub>
+  </p>
+</div>
+</details>
+
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
 ## Project Status
+
+A signed **`v1.0.0` APK** and SHA-256 checksum are published on [GitHub Releases](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/tag/v1.0.0) and linked from the live [download portal](https://cadence-voice-assistant.vercel.app), while final on-device hardware testing and release sign-off remain incomplete:
 
 | | Area | Status |
 |:---:|---|---|
 | <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Offline Android app: tasks, reports, reflections, drafts | Built |
 | <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Reminder tracking and recovery after reboot or time changes | Built |
-| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Download website with release checks | Built |
-| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Screen previews, light and dark | Built |
-| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | Hardware regression checks (M1, M2, M3, v1.0.0) on API 31+ / TECNO POP 7 (BF6) | Pending |
-| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | M4 signed release and end-to-end distribution gate | Pending |
-| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | M5 seven-day offline dogfooding gate on TECNO POP 7 / BF6 | Not run |
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Signed `v1.0.0` APK + `.sha256` sidecar on GitHub Releases & live download portal | Published |
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Interface design previews, light and dark | Built |
+| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | On-device hardware regression suite (API 31+ / TECNO POP 7 BF6) | Pending |
+| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | End-to-end signed upgrade & distribution sign-off ([M4 checklist](./docs/RELEASE_VERIFICATION.md)) | Pending |
+| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | Seven-day offline hardware dogfooding gate ([M5 protocol](./docs/DEVICE_VALIDATION.md)) | Not run |
 
 > [!IMPORTANT]
 > A passing CI build or a high-priority notification is **not** a delivery guarantee. Android and phone makers (such as TECNO HiOS) can delay or suppress reminders. Follow the [device validation protocol](./docs/DEVICE_VALIDATION.md) before relying on Cadence for critical reminders. The `<90 MB` memory and `<1.2 s` cold-start figures are **unverified targets**, not measurements.
@@ -360,8 +387,8 @@ python3 scripts/verify_apk.py \
   --previous-apk /path/to/previous-genuine-dev-cadence-app.apk
 ```
 
-> **Trusted Signing Certificate SHA-256:** To be published after the first signed release.
-> A checksum detects download corruption only; it does not authenticate a maliciously replaced APK + checksum pair. Follow [`docs/RELEASE_VERIFICATION.md`](./docs/RELEASE_VERIFICATION.md) before publishing any release.
+> **Trusted Signing Certificate SHA-256:** Not yet published separately; compare `apksigner verify --print-certs` against an independently trusted release fingerprint once [M4 release verification](./docs/RELEASE_VERIFICATION.md) is signed off.
+> A checksum detects download corruption only; it does not authenticate a maliciously replaced APK + checksum pair. Follow [`docs/RELEASE_VERIFICATION.md`](./docs/RELEASE_VERIFICATION.md) before publishing or trusting a production upgrade.
 
 </details>
 
@@ -387,7 +414,6 @@ Bundled fonts (`Bebas Neue` and `DM Sans`) are distributed under their respectiv
 
 - **Maintainer:** [@Kaye-Arnold](https://github.com/Kaye-Arnold)
 - **Repository:** [Cadence-Voice-First-Daily-Accountability](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability)
-
-<!-- TODO when available: latest release badge, live download site URL, contact email, signing certificate SHA-256 -->
+- **Download Portal:** [cadence-voice-assistant.vercel.app](https://cadence-voice-assistant.vercel.app)
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
