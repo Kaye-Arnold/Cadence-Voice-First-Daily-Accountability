@@ -2,110 +2,56 @@
 
 <div align="center">
 
-<h1>CADENCE•</h1>
+<img src="./docs/assets/banner.png" alt="Cadence: daily accountability, without the noise. Voice-first, offline-first Android app." width="100%" />
+
+<br /><br />
+
+<a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/actions/workflows/release-apk.yml"><img src="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/actions/workflows/release-apk.yml/badge.svg" alt="Android CI and APK release status" /></a>
+
+<img src="https://img.shields.io/badge/Android-12%2B-2E6B4F?style=for-the-badge&logo=android&logoColor=white" alt="Android 12+" />
+<img src="https://img.shields.io/badge/Kotlin-2.0-465D91?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
+<img src="https://img.shields.io/badge/Jetpack_Compose-Material%203-586071?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose Material 3" />
+<img src="https://img.shields.io/badge/Next.js-15-10131B?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-705A78?style=for-the-badge" alt="License MIT" /></a>
+
+<h3>A calm daily planner you can talk to, that works without the internet.</h3>
 
 <p>
-  <strong>Voice-first, offline-first daily accountability for Android — plus its Next.js release site.</strong>
-</p>
-
-<p>
-  <em>Daily accountability, without the noise. Consistency is built by returning, not by never falling behind.</em>
-</p>
-
-<p>
-  <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/actions/workflows/release-apk.yml">
-    <img src="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/actions/workflows/release-apk.yml/badge.svg" alt="Android CI and APK release status" />
-  </a>
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-465D91.svg" alt="MIT License" />
-  </a>
-  <a href="./android/app/build.gradle.kts">
-    <img src="https://img.shields.io/badge/Android-API%2031%2B%20(Target%2035)-2E6B4F.svg" alt="Android API 31+ Target 35" />
-  </a>
-  <a href="./android/app/src/main/AndroidManifest.xml">
-    <img src="https://img.shields.io/badge/Network-No%20INTERNET%20Permission-586071.svg" alt="Offline-First No Internet Permission" />
-  </a>
-  <a href="./web/package.json">
-    <img src="https://img.shields.io/badge/Release%20Site-Next.js%2015-10131B.svg" alt="Next.js 15 Release Site" />
-  </a>
-</p>
-
-<!-- [TODO: Add latest GitHub Release badge once a signed vMAJOR.MINOR.PATCH tag is published] -->
-
-<p>
-  <a href="#brand-mnemonic"><strong>Brand Mnemonic</strong></a>
-  &nbsp;·&nbsp;
-  <a href="#mobile-ui-preview">UI Preview</a>
-  &nbsp;·&nbsp;
-  <a href="#getting-started">Getting Started</a>
-  &nbsp;·&nbsp;
-  <a href="./docs/DESIGN_AND_ARCHITECTURE.md">Architecture</a>
-  &nbsp;·&nbsp;
-  <a href="./docs/DEVICE_VALIDATION.md">Device Validation</a>
-  &nbsp;·&nbsp;
-  <a href="./docs/RELEASE_VERIFICATION.md">Release Verification</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/issues">Report Bug / Request Feature</a>
-</p>
-
-<p>
-  <sub>
-    <strong>Live Download Site:</strong> <code>[TODO: Add deployed Vercel URL once live]</code>
-    &nbsp;·&nbsp;
-    <strong>Interactive Local Screen Preview:</strong> <a href="./docs/preview-wrapper.html"><code>docs/preview-wrapper.html</code></a>
-  </sub>
+  <a href="#see-it-in-action"><strong>See it in action</strong></a> &nbsp;·&nbsp;
+  <a href="#the-daily-loop">How it works</a> &nbsp;·&nbsp;
+  <a href="#mobile-ui-preview">Screens</a> &nbsp;·&nbsp;
+  <a href="#project-status">Status</a> &nbsp;·&nbsp;
+  <a href="#for-developers">For developers</a>
 </p>
 
 </div>
 
----
+## See It In Action
 
-> [!IMPORTANT]
-> **Build & Hardware Validation Status**
-> A passing CI build or a high-priority notification is **not** a delivery guarantee. Android and OEM layers (such as TECNO HiOS) can delay alarms or suppress notifications under battery saver, force-stop, or background restrictions. Follow the [TECNO POP 7 / BF6 device validation protocol](./docs/DEVICE_VALIDATION.md) on real hardware before relying on Cadence for critical reminders. The `<90 MB` PSS and `<1.2 s` cold-start thresholds are **unverified acceptance targets**, not proven measurements.
+<div align="center">
+<img src="./docs/assets/app-tour.gif" alt="Animated tour of the Today, Plan, Reflect and Setup screen designs" width="760" />
+</div>
 
----
+## Why Cadence
 
-<details>
-<summary><strong>Table of Contents</strong></summary>
+Most habit apps punish a missed day. Cadence is built on one idea: **consistency is built by returning, not by never falling behind.**
 
-1. [About The Project](#about-the-project)
-2. [Brand Mnemonic](#brand-mnemonic)
-3. [Mobile UI Preview](#mobile-ui-preview)
-4. [Key Capabilities & Engineering Guarantees](#key-capabilities--engineering-guarantees)
-5. [Built With](#built-with)
-6. [Architecture, Storage & Reminder Behavior](#architecture-storage--reminder-behavior)
-7. [Getting Started](#getting-started)
-   - [Prerequisites](#prerequisites)
-   - [Android App (`android/`)](#android-app-android)
-   - [Release Website (`web/`)](#release-website-web)
-   - [Release Scripts & Verification (`scripts/`)](#release-scripts--verification-scripts)
-8. [Usage](#usage)
-   - [Daily Accountability Loop](#daily-accountability-loop)
-   - [Local UI Preview Wrapper](#local-ui-preview-wrapper)
-9. [Release Signing & APK Verification](#release-signing--apk-verification)
-10. [Roadmap & Validation Status](#roadmap--validation-status)
-11. [Contributing](#contributing)
-12. [License](#license)
-13. [Contact](#contact)
+<table>
+<tr>
+<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/wifi-off.svg" width="40" height="40" alt="" /><br /><br /><strong>Works offline</strong><br /><sub>No account and no internet permission. Your day stays on your phone.</sub></td>
+<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/mic.svg" width="40" height="40" alt="" /><br /><br /><strong>Voice or text</strong><br /><sub>Speak a task where the phone supports offline speech. Typing always works.</sub></td>
+<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/bell-ring.svg" width="40" height="40" alt="" /><br /><br /><strong>Gentle reminders</strong><br /><sub>Prompts at the time you choose, with honest status if one may have been missed.</sub></td>
+<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/heart-handshake.svg" width="40" height="40" alt="" /><br /><br /><strong>No streak shame</strong><br /><sub>Missed a day? Come back. Snooze, reschedule or skip without penalty.</sub></td>
+</tr>
+</table>
 
-</details>
+## The Daily Loop
 
----
+<div align="center">
+<img src="./docs/assets/daily-loop.gif" alt="Plan, Prompt, Act, Report, Reflect" width="100%" />
+</div>
 
-## About The Project
-
-**Cadence** is an offline-first Android daily accountability companion (`dev.cadence.app`) paired with a static/App Router Next.js download site (`web/`).
-
-- **Local by default:** Tasks, drafts, completion reports, and daily reflections stay in an on-device Room/SQLite database. The Android manifest declares **no `INTERNET` permission** and disables Android cloud backup (`android:allowBackup="false"`).
-- **Voice-optional, never voice-blocked:** Push-to-talk task entry and spoken reminders use device-provided offline speech recognition and TTS when available, falling back cleanly to manual typing and silent notifications without blocking the user.
-- **No accounts, no cloud sync, no streak shame:** Cadence centers on a calm five-part loop — **Plan → Prompt → Act → Report → Reflect** — with honest reminder states and explicit recovery actions.
-
-<sub>Source baseline: the <code>cadence-monorepo</code> revision supplied in <code>Kaye-Arnold/Agentic-Bucket</code> (commit <code>7f1ac98</code>).</sub>
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
 ## Brand Mnemonic
 
@@ -120,13 +66,9 @@
   </p>
 </div>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
 ## Mobile UI Preview
 
-Framed previews across all five core screens in Light and Dark themes. To inspect the HTML screen prototypes interactively in a local browser, open [`docs/preview-wrapper.html`](./docs/preview-wrapper.html).
+Screen designs for all five core screens, rendered from the HTML prototypes (not captures from a device). To inspect them interactively in a local browser, open [`docs/preview-wrapper.html`](./docs/preview-wrapper.html).
 
 ### Light Mode — Core Screens
 
@@ -216,11 +158,32 @@ Framed previews across all five core screens in Light and Dark themes. To inspec
 </div>
 </details>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
----
+## Project Status
 
-## Key Capabilities & Engineering Guarantees
+| | Area | Status |
+|:---:|---|---|
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Offline Android app: tasks, reports, reflections, drafts | Built |
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Reminder tracking and recovery after reboot or time changes | Built |
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Download website with release checks | Built |
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Screen previews, light and dark | Built |
+| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | Hardware regression checks (M1, M2, M3, v1.0.0) on API 31+ / TECNO POP 7 (BF6) | Pending |
+| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | M4 signed release and end-to-end distribution gate | Pending |
+| <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | M5 seven-day offline dogfooding gate on TECNO POP 7 / BF6 | Not run |
+
+> [!IMPORTANT]
+> A passing CI build or a high-priority notification is **not** a delivery guarantee. Android and phone makers (such as TECNO HiOS) can delay or suppress reminders. Follow the [device validation protocol](./docs/DEVICE_VALIDATION.md) before relying on Cadence for critical reminders. The `<90 MB` memory and `<1.2 s` cold-start figures are **unverified targets**, not measurements.
+
+<p align="right"><a href="#readme-top">Back to top</a></p>
+
+## For Developers
+
+[Architecture](./docs/DESIGN_AND_ARCHITECTURE.md) · [Device validation](./docs/DEVICE_VALIDATION.md) · [Release verification](./docs/RELEASE_VERIFICATION.md) · [Report a bug or request a feature](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/issues)
+
+<details>
+<summary><strong>Engineering guarantees and their limits</strong></summary>
+<br />
 
 | Pillar | What Cadence Does | Honest Boundary |
 |---|---|---|
@@ -230,13 +193,13 @@ Framed previews across all five core screens in Light and Dark themes. To inspec
 | **State & History Integrity** | SQLite triggers + compare-and-set DAO enforce valid task transitions and append immutable completion reports in one transaction. | A crash between Android accepting `notify()` and Room committing the outcome may trigger an explicit retry. |
 | **Verifiable Distribution** | Release workflow enforces monotonic semantic tags, fail-closed release signing, SHA-256 sidecars, and `verify_apk.py` signer checks. | A checksum detects corruption only; users must independently verify the signing certificate with `apksigner`. |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+</details>
 
----
+<details>
+<summary><strong>Built with</strong></summary>
+<br />
 
-## Built With
-
-### Android Application (`android/`)
+**Android application (`android/`)**
 
 | Component | Technology / Version (Verified) |
 |---|---|
@@ -247,7 +210,7 @@ Framed previews across all five core screens in Light and Dark themes. To inspec
 | SDK Targets | `minSdk = 31` (Android 12), `targetSdk = 35`, `compileSdk = 35` |
 | Typography | Locally bundled `Bebas Neue` & `DM Sans` (SIL OFL licenses in `android/app/src/main/assets/fonts/`) |
 
-### Download Website (`web/`) & Release Tooling (`scripts/`)
+**Download website (`web/`) and release tooling (`scripts/`)**
 
 | Component | Technology / Version (Verified) |
 |---|---|
@@ -256,11 +219,11 @@ Framed previews across all five core screens in Light and Dark themes. To inspec
 | Release Verification | Python `3.11+` (`scripts/release_version.py`, `scripts/verify_apk.py`, `unittest`) |
 | CI / CD | GitHub Actions ([`.github/workflows/release-apk.yml`](./.github/workflows/release-apk.yml)) |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+</details>
 
----
-
-## Architecture, Storage & Reminder Behavior
+<details>
+<summary><strong>Architecture, storage and reminder behaviour</strong></summary>
+<br />
 
 For the concise system overview, see [`docs/DESIGN_AND_ARCHITECTURE.md`](./docs/DESIGN_AND_ARCHITECTURE.md).
 
@@ -288,11 +251,13 @@ On TECNO / HiOS devices (validation target: **TECNO POP 7 / BF6, Android 12, HiO
 2. Exempt Cadence from **Battery optimization** and review **Auto-start**, **Phone Master**, and **DuraSpeed** background controls (exact menu labels vary by firmware).
 3. Test with the screen locked and after reboot using [`docs/DEVICE_VALIDATION.md`](./docs/DEVICE_VALIDATION.md). Force-stop and OEM restrictions can still prevent delivery.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<sub>Source baseline: the <code>cadence-monorepo</code> revision supplied in <code>Kaye-Arnold/Agentic-Bucket</code> (commit <code>7f1ac98</code>).</sub>
 
----
+</details>
 
-## Getting Started
+<details>
+<summary><strong>Getting started</strong></summary>
+<br />
 
 ### Prerequisites
 
@@ -343,11 +308,11 @@ Validate a proposed semantic release tag without creating a tag:
 python3 scripts/release_version.py vMAJOR.MINOR.PATCH
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+</details>
 
----
-
-## Usage
+<details>
+<summary><strong>Usage and local UI preview</strong></summary>
+<br />
 
 ### Daily Accountability Loop
 
@@ -365,11 +330,11 @@ To preview all 5 Cadence mobile screens side by side (Light, Dark, or paired Lig
 2. Switch between **Light (5)**, **Dark (5)**, and **Side-by-Side (10)** views, or click **Focus** on any screen for a 1:1 (`390 × 884`) capture stage.
 3. Export node screenshots of `.phone-bezel` to `./docs/screenshots/cadence-<screen>-<theme>.png`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+</details>
 
----
-
-## Release Signing & APK Verification
+<details>
+<summary><strong>Release signing and APK verification</strong></summary>
+<br />
 
 CI ([`.github/workflows/release-apk.yml`](./.github/workflows/release-apk.yml)) runs Android unit tests & lint, Python release-validation tests, and web lint/tests/build/typecheck on pull requests and `main`.
 
@@ -395,29 +360,10 @@ python3 scripts/verify_apk.py \
   --previous-apk /path/to/previous-genuine-dev-cadence-app.apk
 ```
 
-> **Trusted Signing Certificate SHA-256:** `[TODO: Publish independently verified production certificate SHA-256 fingerprint after initial signed release]`
+> **Trusted Signing Certificate SHA-256:** To be published after the first signed release.
 > A checksum detects download corruption only; it does not authenticate a maliciously replaced APK + checksum pair. Follow [`docs/RELEASE_VERIFICATION.md`](./docs/RELEASE_VERIFICATION.md) before publishing any release.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-## Roadmap & Validation Status
-
-Tracked strictly against [`docs/DEVICE_VALIDATION.md`](./docs/DEVICE_VALIDATION.md) and [`docs/RELEASE_VERIFICATION.md`](./docs/RELEASE_VERIFICATION.md):
-
-- [x] Offline-first Android core (`dev.cadence.app`) with Room `v1 → v4` migrations, SQLite transition triggers, immutable report history, and local creation drafts
-- [x] Reminder delivery outcome tracking (`PENDING`, `CLAIMED`, `SUBMITTED`, `UNAVAILABLE`, `RECOVERY`, `MISSED`, `LEGACY_UNKNOWN`) and reconciliation across boot/time/timezone/permission broadcasts
-- [x] Next.js 15 download site (`web/`) with local fonts, GitHub Release metadata validation, and release unit tests
-- [x] Self-contained mobile screen preview wrapper (`docs/preview-wrapper.html`)
-- [x] Framed Light & Dark mobile UI screenshots in `./docs/screenshots/`
-- [ ] **M1 / M2 / M3 / v1.0.0 hardware regression checks** on API 31+ / TECNO POP 7 (BF6) — *pending*
-- [ ] **M4 signed release & end-to-end distribution gate** ([`docs/RELEASE_VERIFICATION.md`](./docs/RELEASE_VERIFICATION.md)) — *pending*
-- [ ] **M5 seven-day offline dogfooding gate** on TECNO POP 7 / BF6 ([`docs/DEVICE_VALIDATION.md`](./docs/DEVICE_VALIDATION.md)) — *NOT RUN*
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
+</details>
 
 ## Contributing
 
@@ -431,24 +377,17 @@ Contributions that preserve Cadence's offline-first design and honest reliabilit
    - `cd web && npm ci && npm run lint && npm run test:release && npm run build && npm run typecheck`
 4. Open a Pull Request describing the change and any on-device verification performed (do not claim hardware passes that were not run).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
 ## License
 
 Distributed under the **MIT License**. See [`LICENSE`](./LICENSE) for full text (`Copyright (c) 2026 Arnold Kaye`).
 
 Bundled fonts (`Bebas Neue` and `DM Sans`) are distributed under their respective **SIL Open Font License (OFL)** files located in `android/app/src/main/assets/fonts/` and `web/app/fonts/`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
 ## Contact
 
-- **Repository:** [Kaye-Arnold/Cadence-Voice-First-Daily-Accountability](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability)
 - **Maintainer:** [@Kaye-Arnold](https://github.com/Kaye-Arnold)
-- **Additional Contact:** `[TODO: Add preferred email or project discussion link if desired]`
+- **Repository:** [Cadence-Voice-First-Daily-Accountability](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<!-- TODO when available: latest release badge, live download site URL, contact email, signing certificate SHA-256 -->
+
+<p align="right"><a href="#readme-top">Back to top</a></p>
