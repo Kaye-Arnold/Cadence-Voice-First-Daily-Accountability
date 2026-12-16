@@ -1,3 +1,4 @@
+import { BrandMnemonic } from '@/components/BrandMnemonic';
 import { CoreLoop } from '@/components/CoreLoop';
 import { ReleaseDownload } from '@/components/ReleaseDownload';
 
@@ -40,6 +41,7 @@ export default function HomePage() {
       <nav className="site-nav shell" aria-label="Main navigation">
         <a className="wordmark" href="#top" aria-label="Cadence home">CADENCE<span>•</span></a>
         <div className="site-nav__links">
+          <a href="#mnemonic">Mnemonic</a>
           <a href="#loop">The loop</a>
           <a href="#device-setup">Device setup</a>
           <a href="#download">Download</a>
@@ -90,6 +92,10 @@ export default function HomePage() {
           <p>Consistency is built by <em>returning</em>, not by never falling behind.</p>
           <span className="manifesto-mark">C.</span>
         </div>
+      </section>
+
+      <section className="mnemonic-section shell" id="mnemonic" aria-label="Cadence brand mnemonic">
+        <BrandMnemonic />
       </section>
 
       <section className="section shell" id="loop">

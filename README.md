@@ -33,7 +33,9 @@
 <!-- [TODO: Add latest GitHub Release badge once a signed vMAJOR.MINOR.PATCH tag is published] -->
 
 <p>
-  <a href="#mobile-ui-preview"><strong>UI Preview</strong></a>
+  <a href="#brand-mnemonic"><strong>Brand Mnemonic</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#mobile-ui-preview">UI Preview</a>
   &nbsp;·&nbsp;
   <a href="#getting-started">Getting Started</a>
   &nbsp;·&nbsp;
@@ -68,23 +70,24 @@
 <summary><strong>Table of Contents</strong></summary>
 
 1. [About The Project](#about-the-project)
-2. [Mobile UI Preview](#mobile-ui-preview)
-3. [Key Capabilities & Engineering Guarantees](#key-capabilities--engineering-guarantees)
-4. [Built With](#built-with)
-5. [Architecture, Storage & Reminder Behavior](#architecture-storage--reminder-behavior)
-6. [Getting Started](#getting-started)
+2. [Brand Mnemonic](#brand-mnemonic)
+3. [Mobile UI Preview](#mobile-ui-preview)
+4. [Key Capabilities & Engineering Guarantees](#key-capabilities--engineering-guarantees)
+5. [Built With](#built-with)
+6. [Architecture, Storage & Reminder Behavior](#architecture-storage--reminder-behavior)
+7. [Getting Started](#getting-started)
    - [Prerequisites](#prerequisites)
    - [Android App (`android/`)](#android-app-android)
    - [Release Website (`web/`)](#release-website-web)
    - [Release Scripts & Verification (`scripts/`)](#release-scripts--verification-scripts)
-7. [Usage](#usage)
+8. [Usage](#usage)
    - [Daily Accountability Loop](#daily-accountability-loop)
    - [Local UI Preview Wrapper](#local-ui-preview-wrapper)
-8. [Release Signing & APK Verification](#release-signing--apk-verification)
-9. [Roadmap & Validation Status](#roadmap--validation-status)
-10. [Contributing](#contributing)
-11. [License](#license)
-12. [Contact](#contact)
+9. [Release Signing & APK Verification](#release-signing--apk-verification)
+10. [Roadmap & Validation Status](#roadmap--validation-status)
+11. [Contributing](#contributing)
+12. [License](#license)
+13. [Contact](#contact)
 
 </details>
 
@@ -99,6 +102,27 @@
 - **No accounts, no cloud sync, no streak shame:** Cadence centers on a calm five-part loop — **Plan → Prompt → Act → Report → Reflect** — with honest reminder states and explicit recovery actions.
 
 <sub>Source baseline: the <code>cadence-monorepo</code> revision supplied in <code>Kaye-Arnold/Agentic-Bucket</code> (commit <code>7f1ac98</code>).</sub>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+## Brand Mnemonic
+
+<div align="center">
+  <p>
+    <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">
+      <img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20Cadence%20Brand%20Mnemonic-MP4%20%C2%B7%20Streams%20on%20Demand-465D91?style=for-the-badge" alt="Watch Cadence Brand Mnemonic (MP4)" />
+    </a>
+  </p>
+  <p>
+    <sub>
+      Streams directly from Cloudinary on click — zero video bytes are downloaded while reading this README.
+      <br />
+      <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">Open <code>cadence_brand_mnemonic_djwol7.mp4</code> ↗</a>
+    </sub>
+  </p>
+</div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
