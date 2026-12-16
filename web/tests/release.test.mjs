@@ -5,7 +5,8 @@ import { selectRelease, parseSidecar, APK_NAME } from '../lib/release.mjs';
 const sha = 'ab'.repeat(32);
 const base = 'https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases';
 function payload() {
-  return { tag_name: 'v1.2.3', html_url: `${base}/tag/v1.2.3`, assets: [
+  return { tag_name: 'v1.2.3', name: 'Cadence 1.2.3', html_url: `${base}/tag/v1.2.3`,
+    body: '## What is new?\n- A calmer daily loop.', published_at: '2026-12-15T08:00:00Z', draft: false, prerelease: false, assets: [
     { name: APK_NAME, size: 123, browser_download_url: `${base}/download/v1.2.3/${APK_NAME}`, digest: `sha256:${sha}` },
     { name: `${APK_NAME}.sha256`, size: 90, browser_download_url: `${base}/download/v1.2.3/${APK_NAME}.sha256` }
   ] };
@@ -16,6 +17,8 @@ test('selects the exact repository, tag and APK and its sha256 digest', () => {
   assert.equal(chosen.apk.name, APK_NAME);
   assert.equal(chosen.sha, sha);
   assert.equal(chosen.sidecarUrl, `${base}/download/v1.2.3/${APK_NAME}.sha256`);
+  assert.match(chosen.release.body, /A calmer daily loop/);
+  assert.equal(chosen.release.published_at, '2026-12-15T08:00:00Z');
 });
 test('rejects missing, duplicate, invalid or cross-repository APK metadata', () => {
   for (const mutate of [
@@ -26,6 +29,9 @@ test('rejects missing, duplicate, invalid or cross-repository APK metadata', () 
     p => { p.assets[0].browser_download_url = `${base}/download/v1.2.4/${APK_NAME}`; },
     p => { p.html_url = `${base}/tag/v1.2.4`; },
     p => { p.tag_name = 'v1.2.3-rc1'; },
+    p => { p.prerelease = true; },
+    p => { p.draft = true; },
+    p => { p.body = { markdown: 'not a string' }; },
   ]) {
     const data = payload(); mutate(data);
     assert.throws(() => selectRelease(data));
