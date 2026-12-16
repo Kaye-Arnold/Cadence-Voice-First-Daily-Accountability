@@ -117,7 +117,7 @@
   </p>
   <p>
     <sub>
-      Streams directly from Cloudinary on click — zero video bytes are downloaded while reading this README.
+      GitHub strips external <code>&lt;video autoplay loop&gt;</code> embeds inside <code>README.md</code>, so this link opens the MP4 directly on demand. The download portal (<code>web/</code>) plays the same mnemonic in a muted, viewport-gated autoplay loop.
       <br />
       <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">Open <code>cadence_brand_mnemonic_djwol7.mp4</code> ↗</a>
     </sub>
