@@ -28,6 +28,7 @@ fun OnboardingScreen(
     onExactAlarms: () -> Unit,
     onBatterySettings: () -> Unit,
     onDndSettings: () -> Unit,
+    onVoiceTest: () -> Unit,
     spokenRemindersEnabled: Boolean,
     themeMode: String,
     onThemeModeChanged: (String) -> Unit,
@@ -59,6 +60,7 @@ fun OnboardingScreen(
         SetupCard("On-time reminders", "Grant exact-alarm access for the closest available timing. If denied, Cadence uses an inexact idle-compatible alarm; delivery may be delayed.", "Open alarm access", onExactAlarms)
         SetupCard("Battery & HiOS", "On TECNO/HiOS, review battery optimization, Auto-start and DuraSpeed/background restrictions. Labels vary by HiOS build; do not force-stop Cadence.", "Battery settings", onBatterySettings)
         SetupCard("Do Not Disturb (optional)", "Allow Notification Policy Access so Cadence can read whether DND is active. Cadence never changes your DND policy. Without this access, spoken reminders stay off. A notification is always attempted first.", "Open DND access", onDndSettings)
+        SetupCard("Voice input", "Dictate a task or note using Android's on-device speech model. Try the recognizer here; nothing is saved by this test.", "Test voice input", onVoiceTest)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Spoken reminders", style = MaterialTheme.typography.titleMedium)
@@ -66,7 +68,7 @@ fun OnboardingScreen(
             }
             Switch(checked = spokenRemindersEnabled, onCheckedChange = onSpokenRemindersChanged)
         }
-        Text("Voice is optional. Cadence only starts recognition after you press Speak and uses the on-device recognizer when the device reports it is available. Otherwise, type instead.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Voice is push-to-talk, not always listening. Dictation stays on-device and needs a supported offline language model plus microphone permission. Review every interpreted title and time before saving; typing is always available.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = onBack) { Text("Back to today") }
     }
 }

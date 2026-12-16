@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import dev.cadence.app.data.TaskEntity
 import dev.cadence.app.data.TaskStatus
 import dev.cadence.app.domain.BriefingGenerator
+import dev.cadence.app.domain.ParsedSpokenTask
+import dev.cadence.app.domain.SpokenTaskParser
 import java.text.DateFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -54,6 +56,8 @@ fun DashboardScreen(
     speechTarget: String,
     onVoice: (String) -> Unit,
     onDraftTitle: (String) -> Unit,
+    onDraftTime: (Long) -> Unit,
+    onVoiceParsed: (ParsedSpokenTask?) -> Unit,
     onBrowse: () -> Unit,
     onHistory: (TaskEntity) -> Unit,
     reportDrafts: Map<String, String>,
@@ -70,7 +74,14 @@ fun DashboardScreen(
 ) {
     androidx.compose.runtime.LaunchedEffect(speechText) {
         if (speechText.isNotBlank() && speechTarget == "plan") {
-            onDraftTitle(speechText)
+            val parsed = SpokenTaskParser.parse(speechText)
+            if (parsed != null) {
+                onDraftTitle(parsed.title)
+                parsed.scheduledTimeMillis?.let(onDraftTime)
+            } else {
+                onDraftTitle(speechText)
+            }
+            onVoiceParsed(parsed)
             onSpeechTextConsumed()
             onBrowse()
         }
@@ -123,8 +134,8 @@ fun DashboardScreen(
                     containerColor = MaterialTheme.colorScheme.inverseSurface,
                     contentColor = MaterialTheme.colorScheme.inverseOnSurface
                 )
-            ) { Text("Speak to add a task") }
-            Text("On-device speech when available · falls back to text", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            ) { Text("Say a task and when") }
+            Text("On-device dictation · review before saving · type anytime", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
 
         OutlinedButton(onClick = onBrowse, modifier = Modifier.fillMaxWidth()) { Text("Upcoming, overdue & history") }

@@ -61,8 +61,8 @@ Most habit apps punish a missed day. Cadence is built on one idea: **consistency
 
 <table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/wifi-off.svg" width="40" height="40" alt="" /><br /><br /><strong>Works offline</strong><br /><sub>No account and no internet permission. Your day stays on your phone.</sub></td>
-<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/mic.svg" width="40" height="40" alt="" /><br /><br /><strong>Voice or text</strong><br /><sub>Speak a task where the phone supports offline speech. Typing always works.</sub></td>
+<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/wifi-off.svg" width="40" height="40" alt="" /><br /><br /><strong>Offline-first</strong><br /><sub>Tasks and reminders stay on your phone; no account or cloud backend is required.</sub></td>
+<td align="center" width="25%" valign="top"><img src="./docs/assets/icons/mic.svg" width="40" height="40" alt="" /><br /><br /><strong>Voice-first task drafts</strong><br /><sub>Say a task and time; on-device dictation fills a reviewable draft. Typing always works.</sub></td>
 <td align="center" width="25%" valign="top"><img src="./docs/assets/icons/bell-ring.svg" width="40" height="40" alt="" /><br /><br /><strong>Gentle reminders</strong><br /><sub>Prompts at the time you choose, with honest status if one may have been missed.</sub></td>
 <td align="center" width="25%" valign="top"><img src="./docs/assets/icons/heart-handshake.svg" width="40" height="40" alt="" /><br /><br /><strong>No streak shame</strong><br /><sub>Missed a day? Come back. Snooze, reschedule or skip without penalty.</sub></td>
 </tr>
@@ -214,8 +214,8 @@ A signed latest stable APK and SHA-256 checksum are published on [GitHub Release
 
 | Pillar | What Cadence Does | Honest Boundary |
 |---|---|---|
-| **Offline-First Core** | Stores tasks, reports, drafts, and reflections locally in Room (`cadence.db`). No `INTERNET` permission, no accounts, no cloud sync. | `android:allowBackup="false"` — there is no account recovery or cloud backup. |
-| **Voice & Text Parity** | Uses Android on-device `RecognitionService` and `TTS_SERVICE` when offline models exist; typing stays immediately available. | Speech depends on device-installed offline models; TTS init is bounded to 2.5 s and is not the delivery mechanism. |
+| **Offline-First Core** | Stores tasks, reports, drafts, and reflections locally in Room (`cadence.db`). No accounts, cloud backend, or sync. | The optional startup mnemonic streams from a hosted asset; task, reminder, and reflection data remain local. `android:allowBackup="false"` means there is no account recovery or cloud backup. |
+| **Voice-first task drafts** | Push-to-talk on-device recognition can fill a task title and common time phrase (for example, “read 10 pages tomorrow at 6 pm”); the user reviews and confirms before saving. Typing remains available. | Recognition depends on microphone permission and the device's offline language model. Date/time parsing is deliberately limited and deterministic; it is not a conversational assistant. Optional reminder TTS is separate and not the delivery mechanism. |
 | **Local Reminders** | Schedules reminders via `AlarmManager` with boot, clock, timezone, package-update, and exact-alarm reconciliation. | Exact alarm permission is checked before scheduling; inexact fallback, DND, force-stop, and HiOS limits can delay or suppress alerts. |
 | **State & History Integrity** | SQLite triggers + compare-and-set DAO enforce valid task transitions and append immutable completion reports in one transaction. | A crash between Android accepting `notify()` and Room committing the outcome may trigger an explicit retry. |
 | **Verifiable Distribution** | Release workflow enforces monotonic semantic tags, fail-closed release signing, SHA-256 sidecars, and `verify_apk.py` signer checks. | A checksum detects corruption only; users must independently verify the signing certificate with `apksigner`. |
