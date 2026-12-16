@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -66,7 +67,9 @@ fun TaskBrowserScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(speechText, speechTarget) {
         if (speechText.isNotBlank() && speechTarget == "plan") {
-            onDraftTitle(speechText)
+            val parsed = dev.cadence.app.domain.SpokenTaskParser.parse(speechText)
+            onDraftTitle(parsed?.title ?: speechText)
+            parsed?.scheduledTimeMillis?.let(onDraftTime)
             onSpeechTextConsumed()
         }
     }
@@ -104,24 +107,52 @@ fun TaskBrowserScreen(
                             label = { Text("What needs your attention?") },
                             placeholder = { Text("A small, concrete action") }
                         )
-                        OutlinedButton(enabled = !draftState.loading && !draftState.saving, onClick = {
-                            val cal = Calendar.getInstance().apply { timeInMillis = draftState.draft.scheduledTime }
-                            DatePickerDialog(context, { _, year, month, day ->
-                                cal.set(year, month, day)
-                                TimePickerDialog(context, { _, hour, minute ->
-                                    cal.set(Calendar.HOUR_OF_DAY, hour); cal.set(Calendar.MINUTE, minute)
-                                    cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+                        Text("WHEN", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AssistChip(
+                                onClick = { onDraftTime(System.currentTimeMillis() + 10 * 60_000L) },
+                                enabled = !draftState.loading && !draftState.saving,
+                                label = { Text("In 10 min") }
+                            )
+                            AssistChip(
+                                onClick = { onDraftTime(System.currentTimeMillis() + 60 * 60_000L) },
+                                enabled = !draftState.loading && !draftState.saving,
+                                label = { Text("In 1 hour") }
+                            )
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AssistChip(
+                                onClick = {
+                                    val cal = Calendar.getInstance().apply {
+                                        add(Calendar.DAY_OF_YEAR, 1)
+                                        set(Calendar.HOUR_OF_DAY, 9); set(Calendar.MINUTE, 0)
+                                        set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                                    }
                                     onDraftTime(cal.timeInMillis)
-                                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), android.text.format.DateFormat.is24HourFormat(context)).show()
-                            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
-                        }) { Text("When · ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(draftState.draft.scheduledTime))}") }
+                                },
+                                enabled = !draftState.loading && !draftState.saving,
+                                label = { Text("Tomorrow 9 AM") }
+                            )
+                            OutlinedButton(enabled = !draftState.loading && !draftState.saving, onClick = {
+                                val cal = Calendar.getInstance().apply { timeInMillis = draftState.draft.scheduledTime }
+                                DatePickerDialog(context, { _, year, month, day ->
+                                    cal.set(year, month, day)
+                                    TimePickerDialog(context, { _, hour, minute ->
+                                        cal.set(Calendar.HOUR_OF_DAY, hour); cal.set(Calendar.MINUTE, minute)
+                                        cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+                                        onDraftTime(cal.timeInMillis)
+                                    }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), android.text.format.DateFormat.is24HourFormat(context)).show()
+                                }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+                            }) { Text("Pick a time") }
+                        }
+                        Text("Scheduled · ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(draftState.draft.scheduledTime))}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         draftState.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                         if (draftState.loading && draftState.message != null) TextButton(onClick = onRetryDraftLoad) { Text("Retry loading draft") }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(onClick = onSaveDraft, enabled = !draftState.loading && !draftState.saving && draftState.draft.title.isNotBlank()) { Text(if (draftState.saving) "Saving…" else "Add task") }
-                            FilledTonalButton(onClick = { onVoice("plan") }, enabled = !draftState.loading && !draftState.saving) { Text("Speak") }
+                            FilledTonalButton(onClick = { onVoice("plan") }, enabled = !draftState.loading && !draftState.saving) { Text("Dictate task") }
                         }
-                        Text("Stored on this device. Voice is optional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Try: “Read 10 pages tomorrow at 6 pm.” Review the title and time before adding. Saved on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 TextButton(onClick = onBack) { Text("← Today") }
