@@ -15,7 +15,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.view.WindowInsetsControllerCompat
-import kotlinx.coroutines.delay
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
 import android.content.Intent
@@ -69,7 +68,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 var showSplash by remember { mutableStateOf(true) }
-                LaunchedEffect(Unit) { delay(1_650); showSplash = false }
                 val tasks by viewModel.tasks.collectAsStateWithLifecycle()
                 val reflection by viewModel.reflection.collectAsStateWithLifecycle()
                 val error by viewModel.error.collectAsStateWithLifecycle()
@@ -118,7 +116,7 @@ class MainActivity : ComponentActivity() {
 
 
                 if (showSplash) {
-                    CadenceSplash()
+                    CadenceSplash(onFinished = { showSplash = false })
                 } else {
                     Scaffold(
                         topBar = { CadenceTopBar() },
