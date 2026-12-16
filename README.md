@@ -110,16 +110,12 @@
 ## Brand Mnemonic
 
 <div align="center">
-  <p>
-    <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">
-      <img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20Cadence%20Brand%20Mnemonic-MP4%20%C2%B7%20Streams%20on%20Demand-465D91?style=for-the-badge" alt="Watch Cadence Brand Mnemonic (MP4)" />
-    </a>
-  </p>
+  <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">
+    <img src="https://res.cloudinary.com/bjjgeohk/video/upload/w_640,h_360,c_fill,q_auto:eco,fl_animated,fl_awebp,e_loop/v1797394517/cadence_brand_mnemonic_djwol7.webp" alt="Cadence Brand Mnemonic (autoplaying 16:9 loop)" width="480" />
+  </a>
   <p>
     <sub>
-      GitHub strips external <code>&lt;video autoplay loop&gt;</code> embeds inside <code>README.md</code>, so this link opens the MP4 directly on demand. The download portal (<code>web/</code>) plays the same mnemonic in a muted, viewport-gated autoplay loop.
-      <br />
-      <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">Open <code>cadence_brand_mnemonic_djwol7.mp4</code> ↗</a>
+      Autoplaying silent loop (640×360 animated WebP) · <a href="https://res.cloudinary.com/bjjgeohk/video/upload/v1797394517/cadence_brand_mnemonic_djwol7.mp4">Watch full MP4 with sound ↗</a>
     </sub>
   </p>
 </div>
@@ -130,8 +126,7 @@
 
 ## Mobile UI Preview
 
-> **[TODO: Capture framed mobile screenshots into `./docs/screenshots/`]**
-> GitHub strips `<style>`, `<script>`, and `<iframe>` elements inside `README.md`, so the framed mobile previews below reference static PNG captures exported from [`docs/preview-wrapper.html`](./docs/preview-wrapper.html). Open that file locally in a browser to inspect all 5 screens interactively in Light and Dark modes and capture the exact filenames below.
+Framed previews across all five core screens in Light and Dark themes. To inspect the HTML screen prototypes interactively in a local browser, open [`docs/preview-wrapper.html`](./docs/preview-wrapper.html).
 
 ### Light Mode — Core Screens
 
@@ -415,7 +410,7 @@ Tracked strictly against [`docs/DEVICE_VALIDATION.md`](./docs/DEVICE_VALIDATION.
 - [x] Reminder delivery outcome tracking (`PENDING`, `CLAIMED`, `SUBMITTED`, `UNAVAILABLE`, `RECOVERY`, `MISSED`, `LEGACY_UNKNOWN`) and reconciliation across boot/time/timezone/permission broadcasts
 - [x] Next.js 15 download site (`web/`) with local fonts, GitHub Release metadata validation, and release unit tests
 - [x] Self-contained mobile screen preview wrapper (`docs/preview-wrapper.html`)
-- [ ] `[TODO]` Capture framed Light & Dark screenshots into `./docs/screenshots/` for this README
+- [x] Framed Light & Dark mobile UI screenshots in `./docs/screenshots/`
 - [ ] **M1 / M2 / M3 / v1.0.0 hardware regression checks** on API 31+ / TECNO POP 7 (BF6) — *pending*
 - [ ] **M4 signed release & end-to-end distribution gate** ([`docs/RELEASE_VERIFICATION.md`](./docs/RELEASE_VERIFICATION.md)) — *pending*
 - [ ] **M5 seven-day offline dogfooding gate** on TECNO POP 7 / BF6 ([`docs/DEVICE_VALIDATION.md`](./docs/DEVICE_VALIDATION.md)) — *NOT RUN*
