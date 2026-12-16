@@ -58,17 +58,11 @@ fun CadenceSplash(onFinished: () -> Unit) {
         }
     }
 
-    // Do not make launch depend on a network stream: show the local branded splash if the
-    // mnemonic is unavailable or has not started within a short window.
+    // Keep startup predictable: video buffering never holds the app on its splash longer
+    // than 1.2 seconds. The local animation is visible while the stream prepares.
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(6_000)
-        if (!videoReady && !finished) useFallback = true
-    }
-    LaunchedEffect(useFallback) {
-        if (useFallback) {
-            kotlinx.coroutines.delay(1_650)
-            finish()
-        }
+        kotlinx.coroutines.delay(1_200)
+        if (!finished) finish()
     }
 
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {

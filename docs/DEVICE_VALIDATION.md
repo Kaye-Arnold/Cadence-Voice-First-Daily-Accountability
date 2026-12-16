@@ -42,8 +42,8 @@ Record one row per test run. Attach screenshots or screen recordings where possi
 | DND / silent | Enable DND, then silent/vibrate mode | TTS is suppressed when detectable; notification obeys channel/DND policy. Cadence does not force audio. | DND/ringer settings, audio observation, notification state | Pending |
 | Reboot | Schedule active pending/snoozed/rescheduled task, restart phone | Receiver reads Room and re-registers eligible alarms after boot. | Reboot time, logcat, alarm arrival | Pending |
 | Clock/timezone | Change clock and timezone | Receiver re-registers alarms using persisted epoch time. | Before/after device zone, alarm schedule, observed delivery | Pending |
-| Mnemonic splash online | Launch Cadence on Wi-Fi/mobile data; allow the splash video to finish | Brand mnemonic plays once at startup, muted by default; Sound on and Skip controls work and dashboard appears when playback ends or is skipped. | Screen recording, audio state, startup timing | Pending |
-| Mnemonic splash offline | Disable Wi-Fi/mobile data before launch | The existing local animated Cadence splash appears after the stream timeout and the app opens without blocking on network. | Network state, screen recording, fallback timing | Pending |
+| Mnemonic splash online | Launch Cadence on Wi-Fi/mobile data | Mnemonic begins if it is ready promptly; sound is off by default, Sound on / Skip work, and startup leaves the splash within 1.2 seconds regardless of buffering or clip length. | Screen recording, audio state, time-to-first-frame and time-to-interactive | Pending |
+| Mnemonic splash offline | Disable Wi-Fi/mobile data before launch | Local animated splash appears immediately; the app leaves it within 1.2 seconds without waiting for the stream. | Network state, screen recording, startup timing | Pending |
 | HiOS background controls | Compare default settings with battery/Auto-start exemptions | Record whether HiOS delays or blocks reminders; document exact UI labels for V11.0.0. | Settings screenshots, timestamps | Pending |
 
 ## Suggested measurement commands

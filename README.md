@@ -20,7 +20,7 @@
 <h3>A calm daily planner you can talk to, that works without the internet.</h3>
 
 <p>
-  <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk"><img src="https://img.shields.io/badge/Download_APK-v1.0.0_(2.2_MB)-465D91?style=for-the-badge&logo=android&logoColor=white" alt="Download Cadence APK v1.0.0" /></a>
+  <a href="https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk"><img src="https://img.shields.io/github/v/release/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability?style=for-the-badge&logo=android&logoColor=white&label=Download%20latest%20APK" alt="Download latest Cadence APK" /></a>
   &nbsp;
   <a href="https://cadence-voice-assistant.vercel.app"><img src="https://img.shields.io/badge/Download_Portal-cadence--voice--assistant.vercel.app-10131B?style=for-the-badge&logo=vercel&logoColor=white" alt="Open Cadence Download Portal" /></a>
 </p>
@@ -40,12 +40,12 @@
 
 Install the signed **Android 12+** APK directly from [GitHub Releases](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest) or via the [download portal](https://cadence-voice-assistant.vercel.app) (which includes step-by-step Android/HiOS setup guidance):
 
-1. **Download:** [`cadence-android-latest.apk`](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk) (`v1.0.0`, 2.2 MB) · [SHA-256 checksum](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk.sha256)
+1. **Download:** [`cadence-android-latest.apk`](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk) (latest stable release) · [SHA-256 checksum](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest/download/cadence-android-latest.apk.sha256)
 2. **Install:** Open the APK on your Android 12+ phone and allow installs from your browser or file manager if prompted.
 3. **Allow reminders:** In Cadence → **Setup**, grant Notifications and Alarms & reminders access (and exempt Cadence from battery restrictions on OEM skins like TECNO HiOS).
 
 > [!NOTE]
-> The `v1.0.0` APK is published for early testing and review, while final on-device hardware validation and release sign-off remain incomplete — see [Project Status](#project-status) before relying on Cadence for critical reminders.
+> The latest stable APK is published for early testing and review, while final on-device hardware validation and release sign-off remain incomplete — see [Project Status](#project-status) before relying on Cadence for critical reminders.
 
 ## Product Preview
 
@@ -187,13 +187,13 @@ Screen designs for all five core screens, rendered from the HTML prototypes (not
 
 ## Project Status
 
-A signed **`v1.0.0` APK** and SHA-256 checksum are published on [GitHub Releases](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/tag/v1.0.0) and linked from the live [download portal](https://cadence-voice-assistant.vercel.app), while final on-device hardware testing and release sign-off remain incomplete:
+A signed latest stable APK and SHA-256 checksum are published on [GitHub Releases](https://github.com/Kaye-Arnold/Cadence-Voice-First-Daily-Accountability/releases/latest) and linked from the live [download portal](https://cadence-voice-assistant.vercel.app), while final on-device hardware testing and release sign-off remain incomplete:
 
 | | Area | Status |
 |:---:|---|---|
 | <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Offline Android app: tasks, reports, reflections, drafts | Built |
 | <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Reminder tracking and recovery after reboot or time changes | Built |
-| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Signed `v1.0.0` APK + `.sha256` sidecar on GitHub Releases & live download portal | Published |
+| <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Signed latest stable APK + `.sha256` sidecar on GitHub Releases & live download portal | Published |
 | <img src="./docs/assets/icons/circle-check.svg" width="22" height="22" alt="" /> | Interface design previews, light and dark | Built |
 | <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | On-device hardware regression suite (API 31+ / TECNO POP 7 BF6) | Pending |
 | <img src="./docs/assets/icons/clock.svg" width="22" height="22" alt="" /> | End-to-end signed upgrade & distribution sign-off ([M4 checklist](./docs/RELEASE_VERIFICATION.md)) | Pending |
@@ -319,7 +319,7 @@ npm run dev
 ```
 
 - **Deployment (Vercel):** Set the Vercel root directory to `web`.
-- **Fonts & Metadata:** `Bebas Neue` and `DM Sans` are bundled locally under `web/app/fonts/` with their SIL OFL licenses. The hero queries GitHub's latest release API for `cadence-android-latest.apk`, displays its version, byte size, and SHA-256 digest (or checksum sidecar) when available, and provides retry + GitHub Releases fallback links. The website requires network access; the Android core does not.
+- **Fonts & Metadata:** `Bebas Neue` and `DM Sans` are bundled locally under `web/app/fonts/` with their SIL OFL licenses. The hero queries GitHub's latest release API for `cadence-android-latest.apk`, displays its version, byte size, and SHA-256 digest (or checksum sidecar) when available, and provides retry + GitHub Releases fallback links. The website and optional startup mnemonic video use network access; Cadence’s task, reminder, and reflection core remains offline-capable.
 
 ### Release Scripts & Verification (`scripts/`)
 
@@ -365,7 +365,7 @@ To preview all 5 Cadence mobile screens side by side (Light, Dark, or paired Lig
 
 CI ([`.github/workflows/release-apk.yml`](./.github/workflows/release-apk.yml)) runs Android unit tests & lint, Python release-validation tests, and web lint/tests/build/typecheck on pull requests and `main`.
 
-- **Tagging & Version Codes:** Pushing a tag matching `vMAJOR.MINOR.PATCH` triggers release publishing **only after** both `android` and `web` jobs pass and **all** required secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) are valid. Version codes are derived as `major * 1_000_000 + minor * 1_000 + patch` (`major ≤ 2099`, `minor/patch ≤ 999`; local default `1000000` / `1.0.0`). CI rejects tags that are not strictly newer than existing semantic tags.
+- **Tagging & Version Codes:** Pushing a tag matching `vMAJOR.MINOR.PATCH` triggers release publishing **only after** both `android` and `web` jobs pass and **all** required secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) are valid. Version codes are derived as `major * 1_000_000 + minor * 1_000 + patch` (`major ≤ 2099`, `minor/patch ≤ 999`; local default `1001000` / `1.1.0`). CI rejects tags that are not strictly newer than existing semantic tags.
 - **Published Assets:** `cadence-android-latest.apk` and `cadence-android-latest.apk.sha256` on GitHub Releases. Keep and back up the same private release keystore for every future update; never commit it.
 
 Verify integrity and signer authenticity before installing a downloaded APK:
@@ -397,7 +397,7 @@ python3 scripts/verify_apk.py \
 Contributions that preserve Cadence's offline-first design and honest reliability boundaries are welcome:
 
 1. Fork the repository and create a feature branch from `main`.
-2. Keep the Android core free of `INTERNET` permissions, hosted backends, and silent fallback signing.
+2. Keep task, reminder, and reflection flows offline-capable; avoid hosted backends and silent fallback signing. Network access is limited to optional assets such as the startup mnemonic video.
 3. Run local checks before opening a Pull Request:
    - `python3 -m unittest discover -s scripts/tests -v`
    - `cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug`

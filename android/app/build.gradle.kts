@@ -21,8 +21,8 @@ android {
         minSdk = 31
         targetSdk = 35
         // Public tags derive versionCode from vMAJOR.MINOR.PATCH in CI.
-        versionCode = System.getenv("CADENCE_VERSION_CODE")?.toInt() ?: 1000000
-        versionName = System.getenv("CADENCE_VERSION_NAME") ?: "1.0.0"
+        versionCode = System.getenv("CADENCE_VERSION_CODE")?.toInt() ?: 1001000
+        versionName = System.getenv("CADENCE_VERSION_NAME") ?: "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
