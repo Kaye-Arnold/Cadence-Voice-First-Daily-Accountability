@@ -36,9 +36,9 @@ fun OnboardingScreen(
     onBack: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("DEVICE SETUP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        Text("Make reminders work for you.", style = MaterialTheme.typography.headlineLarge)
-        Text("Your tasks stay on this phone. These optional settings help Android and HiOS deliver reminders on time.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("REMINDERS & VOICE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        Text("PHONE SETUP.", style = MaterialTheme.typography.headlineLarge)
+        Text("A few optional settings help Cadence remind you on time. Your plans stay on this phone.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

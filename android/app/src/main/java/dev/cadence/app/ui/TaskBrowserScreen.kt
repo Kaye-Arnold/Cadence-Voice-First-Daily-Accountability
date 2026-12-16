@@ -79,7 +79,9 @@ fun TaskBrowserScreen(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("DAILY LOOP · 05 STEPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 14.dp))
+                Text("A SIMPLE SYSTEM · FIVE PARTS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 14.dp))
+                Text("THE DAILY RHYTHM.", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text("One connected loop turns intention into action, then gives you a calm moment to review.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("PLAN", "PROMPT", "ACT", "REPORT", "REFLECT").forEachIndexed { index, label ->
                         val selected = index == 0
@@ -96,8 +98,9 @@ fun TaskBrowserScreen(
                 }
                 Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("01 · PLAN", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        Text("Give one useful move a time.", style = MaterialTheme.typography.titleLarge)
+                        Text("THE DAILY LOOP / 01", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text("Plan one move", style = MaterialTheme.typography.titleLarge)
+                        Text("Put one meaningful task on the day. Choose a time and keep the plan on your phone.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedTextField(
                             value = draftState.draft.title,
                             onValueChange = onDraftTitle,

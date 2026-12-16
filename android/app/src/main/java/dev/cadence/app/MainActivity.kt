@@ -247,16 +247,8 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 onBrowse = { page = "browse" },
-                                onHistory = { task -> historyTaskId = task.id; historyTaskTitle = task.title; historyReturnPage = page; page = "reports" },
-                                reportDrafts = reportDrafts,
-                                onReportDraftChange = updateReport,
-                                onComplete = { id, text -> viewModel.completeWithReport(id, text) },
-                                onRetryReminder = { id -> viewModel.retryReminder(id) },
-                                onDelete = deleteTask,
                                 onTransition = { id, status -> viewModel.transition(id, status) },
-                                onReschedule = { id -> viewModel.rescheduleOneHour(id) },
                                 onRescheduleTenMinutes = { id -> viewModel.rescheduleTenMinutes(id) },
-                                onReopen = { id -> viewModel.reopenTomorrow(id) },
                                 onSetup = { page = "setup" },
                                 onWrapUp = { page = "wrap" }
                             )
