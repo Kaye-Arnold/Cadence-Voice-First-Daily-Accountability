@@ -23,7 +23,7 @@ Run the complete daily loop for seven consecutive calendar days with mobile data
 - No crash, task loss, illegal state transition, duplicate task alarm, or corrupted task state across reboot/time-change cases.
 - Every permission-denial path degrades honestly and remains usable.
 - `dumpsys meminfo dev.cadence.app` PSS stays under 90 MB during ordinary dashboard/task/reminder use.
-- Cold-start time stays below 1.2 seconds over at least ten measured launches after one warm-up launch. Use the same measurement method for all runs.
+- First Cadence frame appears within 1.2 seconds over at least ten measured launches after one warm-up launch. Record the intentional mnemonic playback time separately from time-to-first-frame and time-to-interactive dashboard.
 
 The last two resource thresholds are acceptance targets, not guarantees. Record the measurement tool, Android build number, sample count, minimum, median, maximum, and PSS sample conditions.
 
@@ -42,6 +42,8 @@ Record one row per test run. Attach screenshots or screen recordings where possi
 | DND / silent | Enable DND, then silent/vibrate mode | TTS is suppressed when detectable; notification obeys channel/DND policy. Cadence does not force audio. | DND/ringer settings, audio observation, notification state | Pending |
 | Reboot | Schedule active pending/snoozed/rescheduled task, restart phone | Receiver reads Room and re-registers eligible alarms after boot. | Reboot time, logcat, alarm arrival | Pending |
 | Clock/timezone | Change clock and timezone | Receiver re-registers alarms using persisted epoch time. | Before/after device zone, alarm schedule, observed delivery | Pending |
+| Mnemonic splash online | Launch Cadence on Wi-Fi/mobile data; allow the splash video to finish | Brand mnemonic plays once at startup, muted by default; Sound on and Skip controls work and dashboard appears when playback ends or is skipped. | Screen recording, audio state, startup timing | Pending |
+| Mnemonic splash offline | Disable Wi-Fi/mobile data before launch | The existing local animated Cadence splash appears after the stream timeout and the app opens without blocking on network. | Network state, screen recording, fallback timing | Pending |
 | HiOS background controls | Compare default settings with battery/Auto-start exemptions | Record whether HiOS delays or blocks reminders; document exact UI labels for V11.0.0. | Settings screenshots, timestamps | Pending |
 
 ## Suggested measurement commands
